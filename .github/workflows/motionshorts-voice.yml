@@ -1,0 +1,35 @@
+name: motionshorts voice with feeling
+# One job per beat (scripts/voice_feel.py). Manual only. Branch motionshorts-feel.
+on:
+  workflow_dispatch:
+    inputs:
+      slug: { description: "video", default: "" }
+      args: { description: "beat numbers, space separated", default: "" }
+      ref: { description: "script file", default: "script.txt" }
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: { v: "${{ steps.p.outputs.v }}" }
+    steps:
+      - id: p
+        env: { ARGS: "${{ inputs.args }}" }
+        run: echo "v=[$(echo "$ARGS" | tr -s ' ' '\n' | sed 's/.*/"&"/' | paste -sd, -)]" >> "$GITHUB_OUTPUT"
+  speak:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy: { fail-fast: false, matrix: { v: "${{ fromJSON(needs.plan.outputs.v) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - env: { V: "${{ matrix.v }}", SLUG: "${{ inputs.slug }}", F: "${{ inputs.ref }}" }
+        run: |
+          sudo apt-get update -qq >/dev/null; sudo apt-get install -y -qq sox libsox-dev ffmpeg >/dev/null
+          pip install -q 'torch==2.8.*' 'torchaudio==2.8.*' --index-url https://download.pytorch.org/whl/cpu; pip install -q qwen-tts soundfile faster-whisper 'av<16'
+          python scripts/voice_feel.py "$SLUG" "$F" "$V"
+      - uses: actions/upload-artifact@v4
+        with: { name: "feel-${{ matrix.v }}", path: "feel/", retention-days: 7 }
