@@ -19,18 +19,18 @@ jobs:
   voice:
     needs: plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     strategy: { fail-fast: false, matrix: { v: "${{ fromJSON(needs.plan.outputs.v) }}" } }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ inputs.ref }}", persist-credentials: false }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - env: { V: "${{ matrix.v }}" }
+      - env: { V: "${{ matrix.v }}", SLUG: "${{ inputs.slug }}" }
         run: |
           sudo apt-get update -qq >/dev/null; sudo apt-get install -y -qq espeak-ng sox libsox-dev ffmpeg >/dev/null
           pip install -q 'torch==2.8.*' 'torchaudio==2.8.*' --index-url https://download.pytorch.org/whl/cpu
-          case "$V" in k-*) pip install -q kokoro soundfile;; *) pip install -q qwen-tts soundfile;; esac
+          case "$V" in k-*) pip install -q kokoro soundfile;; full-*) pip install -q qwen-tts soundfile faster-whisper 'av<16'; python scripts/voice_full.py "$SLUG" "${V#full-}"; exit;; *) pip install -q qwen-tts soundfile;; esac
           python scripts/voice_cast.py "$V"
       - uses: actions/upload-artifact@v4
-        with: { name: "${{ matrix.v }}", path: "*.wav", retention-days: 5 }
+        with: { name: "${{ matrix.v }}", path: "*.wav\ntake-*/", retention-days: 5 }
