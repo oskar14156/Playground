@@ -1,11 +1,13 @@
-import difflib, json, re, sys
+import difflib, json, re, subprocess, sys
+import numpy as np
 from faster_whisper import WhisperModel
 slug = sys.argv[1]
 norm = lambda s: re.findall(r"[a-z0-9']+", s.lower())
 want = [w for l in open(f"videos/{slug}/script.txt") if not l.startswith("#") for w in norm(l)]
+pcm = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'public/{slug}/vo.mp3', '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'], capture_output=True, check=True).stdout, np.float32)
 timing = json.load(open(f"public/{slug}/words.json"))
 for name in ("small.en", "medium.en"):
-    segs, _ = WhisperModel(name, device="cpu", compute_type="int8").transcribe(f"public/{slug}/vo.mp3", word_timestamps=True, condition_on_previous_text=False)
+    segs, _ = WhisperModel(name, device="cpu", compute_type="int8").transcribe(pcm, word_timestamps=True, condition_on_previous_text=False)
     ws = [w for s in segs for w in s.words]
     heard = [(n, w.start, w.probability) for w in ws for n in norm(w.word)]
     got = [h[0] for h in heard]
