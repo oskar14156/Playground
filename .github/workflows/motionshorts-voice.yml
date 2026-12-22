@@ -25,11 +25,18 @@ jobs:
     outputs:
       parts: ${{ steps.p.outputs.parts }}
     steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref }}", persist-credentials: false, sparse-checkout: src/Root.tsx, sparse-checkout-cone-mode: false }
       - id: p
         run: |
+          # "<slug>-audio" (sound only) is rendered in one piece: cut into parts, every part gets 16 samples too long
+          # and effects that cross a border change. args "<frames> sound" renders only that.
+          V=$(seq 0 $((N - 1)) | sed 's/.*/"v&"/' | paste -sd, -); W='"s0"'
+          grep -q "id=\"$SLUG-audio\"" src/Root.tsx || W=$(seq 0 $((N - 1)) | sed 's/.*/"a&"/' | paste -sd, -)
           L=$(echo "$ARGS" | grep -o 'parts=[0-9,]*' | cut -d= -f2 || true)
           if [ -n "$L" ]; then J=$(echo "$L" | tr ',' '\n' | sed 's/.*/"v&"/' | paste -sd, -)
-          else J=$( (seq 0 $((N - 1)) | sed 's/.*/"v&"/'; seq 0 $((N - 1)) | sed 's/.*/"a&"/') | paste -sd, -); fi
+          elif echo "$ARGS" | grep -q sound; then J="$W"
+          else J="$V,$W"; fi
           echo "parts=[$J]" >> "$GITHUB_OUTPUT"; echo "parts=[$J]"
 
   part:
@@ -57,10 +64,10 @@ jobs:
           T0=$(date +%s)
           FRAMES=${ARGS%% *}; K=${{ matrix.part }}; P=${K:1}; A=$(( FRAMES * P / N )); B=$(( FRAMES * (P + 1) / N - 1 ))
           echo "frames $A-$B"
-          if [ "${K:0:1}" = a ]; then
-            # sound does not need the pictures: "<slug>-audio" (sound only) renders in seconds when the video has one
-            AUD="$SLUG"; grep -q "id=\"$SLUG-audio\"" src/Root.tsx && AUD="$SLUG-audio"
-            npx remotion render "$AUD" "parts/aud_$(printf %02d $P).wav" --codec=wav --frames=$A-$B \
+          if [ "${K:0:1}" = s ]; then
+            npx remotion render "$SLUG-audio" parts/aud_00.wav --codec=wav --concurrency=4 --timeout=240000 --log=error
+          elif [ "${K:0:1}" = a ]; then
+            npx remotion render "$SLUG" "parts/aud_$(printf %02d $P).wav" --codec=wav --frames=$A-$B \
               --gl=swangle --concurrency=4 --timeout=240000 --log=error
           else
             # the software GPU sometimes dies under load and leaves black frames:
@@ -86,7 +93,7 @@ jobs:
 
   join:
     needs: part
-    if: ${{ !contains(inputs.args, 'parts=') }}
+    if: ${{ !contains(inputs.args, 'parts=') && !contains(inputs.args, 'sound') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -96,7 +103,7 @@ jobs:
         run: |
           sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq ffmpeg >/dev/null
           test $(ls parts/part_*.mp4 | wc -l) -eq $N
-          test $(ls parts/aud_*.wav | wc -l) -eq $N
+          M=$(ls parts/aud_*.wav | wc -l); test $M -eq $N || test $M -eq 1
           for f in parts/part_*.mp4; do echo "file '$PWD/$f'"; done > v.txt
           for f in parts/aud_*.wav; do echo "file '$PWD/$f'"; done > a.txt
           ffmpeg -v error -f concat -safe 0 -i v.txt -c:v copy video.mp4
