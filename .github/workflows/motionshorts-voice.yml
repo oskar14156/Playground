@@ -1,0 +1,55 @@
+name: motionshorts blender frames
+# Renders a packed .blend with Cycles on CPU runners, frames split over the parts. Manual only. Started by scripts/pg_blend.sh.
+on:
+  workflow_dispatch:
+    inputs:
+      slug: { description: "shot name", default: "shot" }
+      args: { description: "<parts> <pct> <samples> [step]", default: "20 50 48" }
+      ref: { description: "branch", default: "motionshorts-blend" }
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: { p: "${{ steps.p.outputs.p }}", voices: "${{ steps.p.outputs.voices }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref }}", persist-credentials: false }
+      - id: p
+        env: { ARGS: "${{ inputs.args }}" }
+        run: |
+          set -- $ARGS; echo "p=[$(seq -s, 0 $(( $1 - 1 )))]" >> "$GITHUB_OUTPUT"
+          [ -d voices ] && echo "voices=yes" >> "$GITHUB_OUTPUT" || true
+  frames:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy: { fail-fast: false, max-parallel: 20, matrix: { p: "${{ fromJSON(needs.plan.outputs.p) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref }}", persist-credentials: false }
+      - env: { ARGS: "${{ inputs.args }}", P: "${{ matrix.p }}" }
+        run: |
+          sudo apt-get update -qq >/dev/null; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 >/dev/null
+          curl -sfL --retry 4 https://download.blender.org/release/Blender5.2/blender-5.2.3-linux-x64.tar.xz | tar xJ
+          set -- $ARGS; ./blender-5.2.3-linux-x64/blender -b shot.blend -P render_frames.py -- out "$P" "$1" "$2" "$3" ${4:-1} 2>&1 | grep -E "^FRAME|Error|error" ; ls out | wc -l
+      - uses: actions/upload-artifact@v4
+        with: { name: "f${{ matrix.p }}", path: "out/*.png", retention-days: 5, if-no-files-found: error }
+  listen:
+    needs: plan
+    if: needs.plan.outputs.voices == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref }}", persist-credentials: false }
+      - run: |
+          pip install -q faster-whisper
+          python - <<'P' | tee heard.txt
+          import glob
+          from faster_whisper import WhisperModel
+          m = WhisperModel("small.en", compute_type="int8")
+          for f in sorted(glob.glob("voices/*.wav")): print(f, "|", " ".join(s.text.strip() for s in m.transcribe(f, beam_size=5)[0]))
+          P
+      - uses: actions/upload-artifact@v4
+        with: { name: heard, path: heard.txt, retention-days: 5 }
