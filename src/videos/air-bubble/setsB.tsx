@@ -211,8 +211,10 @@ export const SetBreath: Set = ({ f }) => {
 export const SetBlood: Set = ({ f }) => {
   const t = T(f - c.after60);
   const k = ramp(f, c.blood - 8, c.swim, easeInOut);
-  const cam: Cam = { pos: [0.7 - 0.9 * k, 1.3 + 0.08 * k, 3.6 - 1.35 * k], look: [0.0, 1.16 + 0.24 * k, 0], fov: 38 };
-  const load = keys(f, [[c.after60 + 4, 0.05], [c.blood, 0.35], [c.nitrogen + 16, 1]], (x) => x);
+  // half a turn around him first, then in to the heart
+  const q = 1 - ramp(f, c.after60 - 2, c.blood + 14, easeOut);
+  const cam: Cam = { pos: [0.7 - 0.9 * k + 1.5 * q, 1.3 + 0.08 * k + 0.25 * q, 3.6 - 1.35 * k - 0.75 * q], look: [0.0, 1.16 + 0.24 * k, 0], fov: 38 };
+  const load = keys(f, [[c.after60 - 2, 0.06], [c.blood, 0.42], [c.nitrogen + 16, 1]], (x) => x);
   return (
     <AbsoluteFill>
       <SeaCanvas cam={cam} bg="#020c12" env={0.15} ao={0} bloom={0.9}>

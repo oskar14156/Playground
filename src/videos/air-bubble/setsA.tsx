@@ -12,7 +12,7 @@ import { Corridor, LifeJacket } from "./corridor";
 import { c } from "./cues";
 import { Bracket, Tag } from "./hud";
 import { Beam, Bubbles, C, drift, Glow, Motes, SeaCanvas, Spot } from "./kit";
-import { CALM, Cook, Diver, SHOCKED } from "./people";
+import { CALM, Cook, Diver, TERRIFIED } from "./people";
 import { HullSection } from "./section";
 import { Tug } from "./tug";
 import { Debris, Rain, Seabed, seaH, Shafts, Silt, Spray, StormSea, StormSky } from "./world";
@@ -78,7 +78,7 @@ const HookFace: Set = ({ f }) => {
       <directionalLight position={[-3, 1, -1]} intensity={1.2} color="#2fb8c0" />
       <pointLight position={[0.02, 1.68, 0.2 - 0.1 * back]} intensity={0.16} color="#ffe2c0" distance={0.5} />
       <group position={[0, 0.02 * back, -0.12 * back]} rotation={[-0.12 * back, 0, 0]}>
-        <Diver mood={SHOCKED} clip="Idle_Loop" t={0.4} lamp={0.9} glass={0.12} aim={{ upperarm_l: [0.5, 0.1, 0.8], lowerarm_l: [0.1, 0.5, 1], upperarm_r: [-0.5, 0.0, 0.8], lowerarm_r: [-0.1, 0.6, 1] }} />
+        <Diver mood={TERRIFIED} clip="Idle_Loop" t={0.4} lamp={0.9} glass={0.12} aim={{ upperarm_l: [0.5, 0.1, 0.8], lowerarm_l: [0.1, 0.5, 1], upperarm_r: [-0.5, 0.0, 0.8], lowerarm_r: [-0.1, 0.6, 1] }} />
       </group>
       <Bubbles p={[0.0, 1.5, 0.2]} born={T(a + 4)} burst n={60} spread={0.3} size={0.045} speed={1.1} life={1.2} />
       <Motes c={[0, 1.6, 0.2]} box={[1.4, 1.6, 1.4]} n={500} t={t} size={0.006} amb={0.5} />

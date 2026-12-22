@@ -18,6 +18,8 @@ type P = {
 /** The ship's cook: a generic man (CC0 body), not a likeness of a real person. */
 export const WORRIED: Mood = { brow: 0.002, worry: 0.009, lids: 0.002 };
 export const SHOCKED: Mood = { brow: 0.011, worry: 0.006, lids: 0.0045 };
+/** the diver in the hook: brows up in the middle, eyes wide open */
+export const TERRIFIED: Mood = { brow: 0.015, worry: 0.013, lids: 0.0075 };
 export const CALM: Mood = { brow: 0.002, worry: 0.002 };
 export const Cook: React.FC<P & { dry?: boolean; outfit?: Outfit }> = ({ p, ry, clip = "Idle_Loop", lib = 1, t = 0, bonePose, aim, twist, grip, inPlace, scale, attach, dry, outfit, mood = WORRIED }) => (
   <Model mood={mood} file="man_b.glb" anims={lib === 1 ? "ual/ual1_ue.glb" : "ual/ual2.glb"} clip={clip} t={t} p={p} ry={ry} scale={scale} outfit={outfit ?? (dry ? COOK_DRY : COOK_BOXERS)} tint={HAIR} bonePose={bonePose} aim={aim} twist={twist} grip={grip} inPlace={inPlace} attach={attach} />

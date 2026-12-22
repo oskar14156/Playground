@@ -195,7 +195,7 @@ export const SetUp: Set = ({ f }) => {
 };
 export const SetChamber: Set = ({ f }) => {
   const t = T(f - c.soLock);
-  const k = ramp(f, c.soLock - 2, c.swore, easeOut);
+  const k = ramp(f, c.soLock - 2, c.swore, (x) => x);
   const day = f >= c.days - 4 ? 2 : 1;
   const press = 1 - ramp(f, c.chamber, c.swore + 6, (x) => x) * 0.9;
   return (
