@@ -18,6 +18,8 @@ import type { V3 } from "./core";
 export const useGltf = (file: string) => useLoader(GLTFLoader, staticFile(`models/${file}`)) as GLTF;
 
 type ModelProps = {
+  /** facial expression; pass a constant object, not a new one every frame */
+  mood?: Mood;
   file: string;
   /** take animation clips from another file with the same skeleton (e.g. an animation library) */
   anims?: string;
@@ -226,12 +228,65 @@ const applyGrip = (root: THREE.Object3D, side: "l" | "r", g: Grip) => {
     }
   }
 };
-export const Model: React.FC<ModelProps> = ({ file, anims, clip, t = 0, p = [0, 0, 0], ry = 0, scale = 1, tint, outfit, shadows = true, attach, inPlace = false, bonePose, aim, twist, grip, material }) => {
+/** Facial expression, in metres: `brow` lifts the eyebrows, `worry` lifts their inner ends more, `lids` opens the eyes wider. */
+export type Mood = { brow?: number; worry?: number; lids?: number };
+const moodCache = new Map<string, THREE.BufferGeometry>();
+const moodGeometry = (geo: THREE.BufferGeometry, part: "brows" | "body", eyes: THREE.BufferGeometry, m: Mood) => {
+  const key = `${geo.uuid}-${m.brow ?? 0}-${m.worry ?? 0}-${m.lids ?? 0}`;
+  const hit = moodCache.get(key);
+  if (hit) return hit;
+  const e = eyes.attributes.position;
+  const b = { x: 0, y: 0, z: -1e9, n: 0, y0: 1e9, y1: -1e9 };
+  for (let i = 0; i < e.count; i++) {
+    b.y += e.getY(i);
+    b.z = Math.max(b.z, e.getZ(i));
+    b.x += Math.abs(e.getX(i));
+    b.y0 = Math.min(b.y0, e.getY(i));
+    b.y1 = Math.max(b.y1, e.getY(i));
+    b.n++;
+  }
+  const ex = b.x / b.n;
+  const ey = (b.y0 + b.y1) / 2;
+  const r = (b.y1 - b.y0) / 2;
+  const g = geo.clone();
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = Math.abs(pos.getX(i));
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    if (z < b.z - 0.06 || Math.abs(y - ey) > 0.08 || x > 0.09) continue;
+    const inner = Math.max(0, 1 - x / (ex * 1.9));
+    const lift = (m.brow ?? 0) + (m.worry ?? 0) * inner;
+    if (part === "brows") pos.setY(i, y + lift);
+    else {
+      // brow ridge follows the eyebrows, the upper lid opens, the lower lid drops a little
+      const ridge = Math.exp(-Math.pow((y - ey - r * 2.1) / (r * 1.1), 2)) * Math.exp(-Math.pow(Math.max(0, x - ex * 1.5) / 0.02, 2));
+      const nearX = Math.exp(-Math.pow((x - ex) / (r * 1.15), 4));
+      const dy = (y - ey) / r;
+      const upper = dy > 0.1 ? Math.exp(-Math.pow((dy - 0.55) / 0.5, 2)) : 0;
+      const lower = dy < -0.1 ? -0.35 * Math.exp(-Math.pow((dy + 0.55) / 0.45, 2)) : 0;
+      pos.setY(i, y + lift * 0.8 * ridge + (m.lids ?? 0) * nearX * (upper + lower));
+    }
+  }
+  g.computeVertexNormals();
+  moodCache.set(key, g);
+  return g;
+};
+export const Model: React.FC<ModelProps> = ({ mood, file, anims, clip, t = 0, p = [0, 0, 0], ry = 0, scale = 1, tint, outfit, shadows = true, attach, inPlace = false, bonePose, aim, twist, grip, material }) => {
   const gltf = useGltf(file);
   const lib = useGltf(anims ?? file);
   const inst = useMemo(() => {
     if (!gltf || !lib) return null;
     const root = SkeletonUtils.clone(gltf.scene) as THREE.Object3D;
+    if (mood) {
+      const eyes = root.getObjectByName("Eyes") as THREE.Mesh | undefined;
+      if (eyes?.geometry)
+        root.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (m.isMesh && m.name === "Eyebrows") m.geometry = moodGeometry(m.geometry, "brows", eyes.geometry, mood);
+          else if (m.isMesh && /superhero/i.test(m.name)) m.geometry = moodGeometry(m.geometry, "body", eyes.geometry, mood);
+        });
+    }
     root.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh) {
@@ -246,6 +301,10 @@ export const Model: React.FC<ModelProps> = ({ file, anims, clip, t = 0, p = [0, 
             if (!key) return mat;
             const c = (mat as THREE.MeshStandardMaterial).clone();
             c.color = new THREE.Color(tint[key]);
+            if (/eye/i.test(key) && !/brow/i.test(key)) {
+              c.roughness = 0.6; // glossy eyes light up like lamps under a close light
+              c.envMapIntensity = 0.3;
+            }
             return c;
           }) as unknown as THREE.Material;
           if ((m.material as unknown as THREE.Material[]).length === 1) m.material = (m.material as unknown as THREE.Material[])[0];
@@ -266,7 +325,7 @@ export const Model: React.FC<ModelProps> = ({ file, anims, clip, t = 0, p = [0, 
       action.play();
     }
     return { root, mixer, action };
-  }, [gltf, lib, clip, tint, outfit, shadows, material]);
+  }, [gltf, lib, clip, tint, outfit, shadows, material, mood]);
   if (!inst) return null;
   if (inst.action) inst.mixer.setTime(t % inst.action.getClip().duration);
   if (inPlace) inst.root.getObjectByName("root")?.position.set(0, 0, 0);

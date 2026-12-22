@@ -12,7 +12,7 @@ import { Corridor, LifeJacket } from "./corridor";
 import { c } from "./cues";
 import { Bracket, Tag } from "./hud";
 import { Beam, Bubbles, C, drift, Glow, Motes, SeaCanvas, Spot } from "./kit";
-import { Cook, Diver } from "./people";
+import { CALM, Cook, Diver, SHOCKED } from "./people";
 import { HullSection } from "./section";
 import { Tug } from "./tug";
 import { Debris, Rain, Seabed, seaH, Shafts, Silt, Spray, StormSea, StormSky } from "./world";
@@ -77,7 +77,7 @@ const HookFace: Set = ({ f }) => {
       <directionalLight position={[-3, 1, -1]} intensity={1.2} color="#2fb8c0" />
       <pointLight position={[0.02, 1.68, 0.2 - 0.1 * back]} intensity={0.16} color="#ffe2c0" distance={0.5} />
       <group position={[0, 0.02 * back, -0.12 * back]} rotation={[-0.12 * back, 0, 0]}>
-        <Diver clip="Idle_Loop" t={0.4} lamp={0.9} glass={0.12} aim={{ upperarm_l: [0.5, 0.1, 0.8], lowerarm_l: [0.1, 0.5, 1], upperarm_r: [-0.5, 0.0, 0.8], lowerarm_r: [-0.1, 0.6, 1] }} />
+        <Diver mood={SHOCKED} clip="Idle_Loop" t={0.4} lamp={0.9} glass={0.12} aim={{ upperarm_l: [0.5, 0.1, 0.8], lowerarm_l: [0.1, 0.5, 1], upperarm_r: [-0.5, 0.0, 0.8], lowerarm_r: [-0.1, 0.6, 1] }} />
       </group>
       <Bubbles p={[0.0, 1.5, 0.2]} born={T(a + 4)} burst n={60} spread={0.3} size={0.045} speed={1.1} life={1.2} />
       <Motes c={[0, 1.6, 0.2]} box={[1.4, 1.6, 1.4]} n={500} t={t} size={0.006} amb={0.5} />
@@ -122,7 +122,7 @@ export const SetToilet: Set = ({ f }) => {
       <Spot p={[0.9, 2.15, 1.7]} to={[0, 0.8, -0.3]} i={9} color="#ffe9cc" angle={0.7} pen={0.9} shadow />
       <pointLight position={[0, 1.6, -0.4]} intensity={5 * fl} color="#a9c6ff" distance={3} />
       <Bathroom swing={-heel * 2.2} flash={fl} roll={ramp(f, c.toilet - 4, c.thenWave + 4)} t={t} />
-      <Cook dry clip="Sitting_Idle_Loop" t={t + 0.4} p={[0, -0.02, -0.38]} aim={{ head: [0.25 * Math.sin(t * 2.2), 1, 0.12] }} />
+      <Cook mood={CALM} dry clip="Sitting_Idle_Loop" t={t + 0.4} p={[0, -0.02, -0.38]} aim={{ head: [0.25 * Math.sin(t * 2.2), 1, 0.12] }} />
     </SeaCanvas>
   );
 };
@@ -262,6 +262,7 @@ export const SetSwept: Set = ({ f }) => {
   const cam = jolt({ pos: [0.35, 1.75, 3.5 - 0.3 * k], look: [0, 1.05, -0.4], fov: 48, roll: 0.16 * Math.sin(t * 3) * (1 - k * 0.6) }, f, 0.03 * (1 - 0.6 * k));
   return (
     <CabinScene cam={cam} t={t * 1.6} water={lvl} raft={false} cook={{ clip: "Swim_Idle_Loop", t: t * 1.6, p: [0.06 * Math.sin(t * 6), lvl - 1.42 + 0.12 * Math.sin(t * 7), z], ry: 0.5 * Math.sin(t * 4) }} lamp={0.9}>
+      <pointLight position={[0.5, lvl + 0.75, z + 1.1]} intensity={2.4} color="#ffe3bd" distance={2.6} />
       <Spray p={[0, lvl + 0.05, ROOM.z0 + 0.2]} w={[0.8, 0.4, 0.3]} v={[0, 1.6, 4.2]} t={0.12 + (t % 0.55)} n={700} size={0.028} spread={2.2} life={0.75} o={0.75} g={6} />
       <Spray p={[0, lvl + 0.02, z + 0.2]} w={[0.9, 0.2, 0.6]} v={[0, 2.2, 1.4]} t={0.1 + ((t + 0.27) % 0.5)} n={600} size={0.026} spread={2.4} life={0.7} o={0.75} g={6} seed={7} />
       <Bubbles p={[0, 0.25, -0.5]} born={t + 1.2} n={80} rate={60} spread={0.9} size={0.055} speed={1.0} life={1.1} top={lvl - 0.05} />

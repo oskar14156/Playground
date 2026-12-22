@@ -48,7 +48,7 @@ jobs:
         with: { node-version: 20, cache: npm }
       - name: Install
         run: |
-          sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null || true
+          sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq fonts-noto-color-emoji ffmpeg >/dev/null || true
           npm ci --no-audit --no-fund --loglevel=error
           npx remotion browser ensure 2>&1 | tail -1
       - name: Render ${{ matrix.part }}
@@ -58,11 +58,20 @@ jobs:
           FRAMES=${ARGS%% *}; K=${{ matrix.part }}; P=${K:1}; A=$(( FRAMES * P / N )); B=$(( FRAMES * (P + 1) / N - 1 ))
           echo "frames $A-$B"
           if [ "${K:0:1}" = a ]; then
-            npx remotion render "$SLUG" "parts/aud_$(printf %02d $P).wav" --codec=wav --frames=$A-$B \
+            # sound does not need the pictures: "<slug>-audio" (sound only) renders in seconds when the video has one
+            AUD="$SLUG"; grep -q "id=\"$SLUG-audio\"" src/Root.tsx && AUD="$SLUG-audio"
+            npx remotion render "$AUD" "parts/aud_$(printf %02d $P).wav" --codec=wav --frames=$A-$B \
               --gl=swangle --concurrency=4 --timeout=240000 --log=error
           else
-            npx remotion render "$SLUG" "parts/part_$(printf %02d $P).mp4" --frames=$A-$B --muted --crf=16 \
-              --gl=swangle --concurrency=4 --timeout=240000 --log=error
+            # the software GPU sometimes dies under load and leaves black frames: check, then repeat with fewer tabs
+            O="parts/part_$(printf %02d $P).mp4"; OK=
+            for C in 3 2 1; do
+              rm -f "$O"
+              if npx remotion render "$SLUG" "$O" --frames=$A-$B --muted --crf=16 --gl=swangle --concurrency=$C --timeout=240000 --log=error \
+                && python3 scripts/blackframes.py "$O" $A; then OK=1; break; fi
+              echo "part $P failed with $C tabs, again"
+            done
+            test -n "$OK"
           fi
           echo "took $(( $(date +%s) - T0 )) s"; ls -la parts
       - uses: actions/upload-artifact@v4

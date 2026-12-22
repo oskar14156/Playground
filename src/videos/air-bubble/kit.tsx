@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { AbsoluteFill, useVideoConfig } from "remotion";
+import { AbsoluteFill, useVideoConfig, cancelRender } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { Bloom, DepthOfField, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
@@ -50,6 +50,11 @@ export type SeaCanvasProps = {
   h?: number;
   children: React.ReactNode;
 };
+/** A lost WebGL context leaves black frames without any error: stop the render instead, so it can be repeated. */
+const failOnContextLoss = (s: { gl: THREE.WebGLRenderer }) =>
+  s.gl.domElement.addEventListener("webglcontextlost", () => {
+    if (s.gl.domElement.isConnected) cancelRender(new Error("WebGL context lost"));
+  });
 export const SeaCanvas: React.FC<SeaCanvasProps> = ({ cam, bg = C.deep, fog = 0, fogColor, env = 0, ao = 1.4, aoR = 0.4, bloom = 0.7, vignette = 0.45, dof, near = 0.05, far = 400, h, children }) => {
   const { width, height: full } = useVideoConfig();
   const height = h ?? full;
@@ -61,7 +66,7 @@ export const SeaCanvas: React.FC<SeaCanvasProps> = ({ cam, bg = C.deep, fog = 0,
   fx.push(<Vignette key="vg" offset={0.3} darkness={vignette} />);
   return (
     <AbsoluteFill style={{ background: bg }}>
-      <ThreeCanvas width={width} height={height} shadows camera={{ fov: 40, near, far }} gl={{ antialias: true, toneMapping: THREE.NoToneMapping }}>
+      <ThreeCanvas onCreated={failOnContextLoss} width={width} height={height} shadows camera={{ fov: 40, near, far }} gl={{ antialias: true, toneMapping: THREE.NoToneMapping }}>
         <CameraRig cam={cam} />
         <color attach="background" args={[bg]} />
         {fog > 0 ? <fogExp2 attach="fog" args={[fogColor ?? bg, fog]} /> : null}

@@ -3,7 +3,7 @@ import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remo
 import { FilmLook } from "../../lib/Backdrop";
 import { Captions } from "../../lib/Captions";
 import { LoopBridge } from "../../lib/Loop";
-import { MusicBed, Sfx } from "../../lib/Sound";
+import { MusicBed, Sfx as SfxRaw } from "../../lib/Sound";
 import { palettes } from "../../lib/theme";
 import { GlitchCut } from "../../lib/ViewMode";
 import { c, DURATION, words } from "./cues";
@@ -49,13 +49,16 @@ export const World: React.FC = () => {
 };
 
 const SQ = c.until + 8;
+/** Master gain of the whole mix: brings it to -14 LUFS without clipping. */
+const MASTER = 0.8;
+const Sfx: typeof SfxRaw = (p) => <SfxRaw {...p} volume={(p.volume ?? 1) * MASTER} />;
 export const Sound: React.FC = () => (
   <>
-    <Audio src={staticFile("air-bubble/vo.mp3")} volume={1.25} />
+    <Audio src={staticFile("air-bubble/vo.mp3")} volume={1.25 * MASTER} />
     <MusicBed
       name="dark"
       words={words}
-      volume={0.26}
+      volume={0.26 * MASTER}
       cuts={[
         [c.oneOf - 6, c.grabs],
         [c.black, c.crayfish],

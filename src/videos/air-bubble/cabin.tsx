@@ -138,7 +138,6 @@ export const Cabin: React.FC<{ furniture?: boolean; rightWall?: boolean }> = ({ 
   const trim = steel({ color: "#8c9a98", rust: 0.42, rough: 0.45, metal: 0.2, scale: 2.4, seed: 22 });
   const dark = steel({ color: "#4b5659", rust: 0.45, rough: 0.5, metal: 0.35, scale: 2.4, seed: 23 });
   const pipe = steel({ color: "#b9bfba", rust: 0.4, rough: 0.4, metal: 0.4, scale: 3, seed: 24 });
-  const wood = steel({ color: "#8a5a35", rust: 0.12, rough: 0.5, metal: 0, scale: 3, seed: 25 });
   // doorway (upside down): opening x −0.42…0.42, y 0.32…2.2 with rounded corners
   const back = useMemo(() => {
     const s = new THREE.Shape();
@@ -208,7 +207,16 @@ export const Cabin: React.FC<{ furniture?: boolean; rightWall?: boolean }> = ({ 
       { p: [x1 - 0.68, h - 0.43, -0.6], s: [0.16, 0.2, 0.34], r: 0.008 },
       { p: [x1 - 0.62, h - 0.63, -0.6], s: [0.03, 0.16, 0.34], r: 0.008 },
     ]);
-    return { stiff, pipes, bunk, desk };
+    // drawer fronts hang open: a bevelled face and a steel handle on each
+    const handles = boxes([
+      ...([[-0.62, 0.2], [-0.76, 0.43], [-0.62, 0.63]] as const).flatMap(([dx, dy]) => [
+        { p: [x1 + dx - 0.045, h - dy, -0.6] as V3, s: [0.016, 0.022, 0.13] as V3, r: 0.006 },
+        { p: [x1 + dx - 0.03, h - dy, -0.655] as V3, s: [0.035, 0.014, 0.014] as V3, r: 0.004 },
+        { p: [x1 + dx - 0.03, h - dy, -0.545] as V3, s: [0.035, 0.014, 0.014] as V3, r: 0.004 },
+      ]),
+      { p: [x1 - 0.62, h - 0.74, 0.0], s: [0.015, 0.05, 0.62], r: 0.005 },
+    ]);
+    return { stiff, pipes, bunk, desk, handles };
   }, [x0, x1, z0, h, W, D]);
   const vinyl = tex("tiles", "#5f7f86", [1.6, 1.3], 6);
   return (
@@ -262,7 +270,12 @@ export const Cabin: React.FC<{ furniture?: boolean; rightWall?: boolean }> = ({ 
       {furniture ? (
         <>
           <mesh geometry={g.bunk} material={dark} castShadow receiveShadow />
-          <mesh geometry={g.desk} material={wood} castShadow receiveShadow />
+          <mesh geometry={g.desk} castShadow receiveShadow>
+            <meshStandardMaterial map={tex("planks", "#7a4f30", [1, 1], 7)} roughness={0.55} />
+          </mesh>
+          <mesh geometry={g.handles} castShadow>
+            <meshStandardMaterial color="#c9ced0" metalness={0.85} roughness={0.3} />
+          </mesh>
           {/* curtain rail and a hanging curtain on the bunk */}
           <RB p={[x0 + 0.86, h - 0.62, -1.02]} s={[0.03, 0.72, 0.42]} r={0.014} color="#3d5f7a" rough={0.95} />
           {/* fire extinguisher in its bracket */}
@@ -280,6 +293,31 @@ export const Cabin: React.FC<{ furniture?: boolean; rightWall?: boolean }> = ({ 
   );
 };
 
+/** Slatted crate: corner posts with planks and dark gaps between them. */
+const SlatCrate: React.FC<{ p: V3; s: V3; color: string }> = ({ p, s: [w, hh, d], color }) => {
+  const g = useMemo(() => {
+    const n = 4;
+    const step = hh / n;
+    return boxes([
+      ...[-1, 1].flatMap((a) => [-1, 1].map((b) => ({ p: [a * (w / 2 - 0.02), 0, b * (d / 2 - 0.02)] as V3, s: [0.035, hh, 0.035] as V3, r: 0.005 }))),
+      ...Array.from({ length: n }, (_, i) => -hh / 2 + step * (i + 0.5)).flatMap((y) => [
+        ...[-1, 1].map((b) => ({ p: [0, y, b * (d / 2)] as V3, s: [w, step * 0.76, 0.016] as V3, r: 0.004 })),
+        ...[-1, 1].map((a) => ({ p: [a * (w / 2), y, 0] as V3, s: [0.016, step * 0.76, d] as V3, r: 0.004 })),
+      ]),
+    ]);
+  }, [w, hh, d]);
+  return (
+    <group position={p}>
+      <mesh geometry={g} castShadow receiveShadow>
+        <meshStandardMaterial map={tex("planks", color, [1, 0.4], 9)} roughness={0.8} />
+      </mesh>
+      <mesh>
+        <boxGeometry args={[w - 0.06, hh - 0.04, d - 0.06]} />
+        <meshStandardMaterial color="#0c1212" roughness={1} />
+      </mesh>
+    </group>
+  );
+};
 /** The raft he sits on: a mattress on a wedged locker door. Top at y. */
 export const Raft: React.FC<{ y: number; p?: [number, number]; ry?: number; boxes?: boolean }> = ({ y, p = [0, 0], ry = 0, boxes: crates = true }) => (
   <group position={[p[0], y, p[1]]} rotation={[0.02, ry, -0.03]}>
@@ -287,8 +325,8 @@ export const Raft: React.FC<{ y: number; p?: [number, number]; ry?: number; boxe
     <RB p={[0.05, -0.17, 0]} s={[1.65, 0.05, 0.6]} r={0.012} color="#77838a" metal={0.4} rough={0.5} />
     {crates ? (
       <>
-        <RB p={[-0.55, -0.4, 0.1]} s={[0.32, 0.42, 0.42]} r={0.03} color="#8a5a35" rough={0.7} />
-        <RB p={[0.55, -0.42, -0.05]} s={[0.34, 0.46, 0.44]} r={0.03} color="#55626a" rough={0.5} metal={0.3} />
+        <SlatCrate p={[-0.55, -0.41, 0.1]} s={[0.36, 0.42, 0.42]} color="#8a6238" />
+        <SlatCrate p={[0.55, -0.42, -0.05]} s={[0.36, 0.44, 0.44]} color="#3f7185" />
       </>
     ) : null}
   </group>

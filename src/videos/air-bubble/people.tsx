@@ -2,22 +2,25 @@ import React, { useMemo } from "react";
 import * as THREE from "three";
 import { Glow, V3 } from "../../lib/three/core";
 import { Cyl, RB } from "../../lib/three/diorama";
-import { Grip, Model, Outfit } from "../../lib/three/gltf";
+import { Grip, Model, Mood, Outfit } from "../../lib/three/gltf";
 import { C } from "./kit";
 
 type Pose = Record<string, [number, number, number]>;
 const SKIN = "#8b7a72";
 const COOK_BOXERS: Outfit = { top: "#000", pants: "#a8272f", shoes: "#000", boxers: true, wet: 0.75, skin: SKIN, belly: 0.055 };
 const COOK_DRY: Outfit = { ...COOK_BOXERS, wet: 0 };
-const HAIR = { Hair_1: "#120d0b" };
+const HAIR = { Hair_1: "#120d0b", Eyes: "#a9a29b" }; // eyes a little darker, or the wet highlights make them glow
 
 type P = {
-  p?: V3; ry?: number; clip?: string; lib?: 1 | 2; t?: number; bonePose?: Pose; aim?: Pose; twist?: Record<string, number>; grip?: { l?: Grip; r?: Grip }; inPlace?: boolean; scale?: number;
+  p?: V3; ry?: number; clip?: string; lib?: 1 | 2; t?: number; bonePose?: Pose; aim?: Pose; twist?: Record<string, number>; grip?: { l?: Grip; r?: Grip }; inPlace?: boolean; scale?: number; mood?: Mood;
   attach?: { bone: string; node: React.ReactNode }[];
 };
 /** The ship's cook: a generic man (CC0 body), not a likeness of a real person. */
-export const Cook: React.FC<P & { dry?: boolean; outfit?: Outfit }> = ({ p, ry, clip = "Idle_Loop", lib = 1, t = 0, bonePose, aim, twist, grip, inPlace, scale, attach, dry, outfit }) => (
-  <Model file="man_b.glb" anims={lib === 1 ? "ual/ual1_ue.glb" : "ual/ual2.glb"} clip={clip} t={t} p={p} ry={ry} scale={scale} outfit={outfit ?? (dry ? COOK_DRY : COOK_BOXERS)} tint={HAIR} bonePose={bonePose} aim={aim} twist={twist} grip={grip} inPlace={inPlace} attach={attach} />
+export const WORRIED: Mood = { brow: 0.002, worry: 0.009, lids: 0.002 };
+export const SHOCKED: Mood = { brow: 0.011, worry: 0.006, lids: 0.0045 };
+export const CALM: Mood = { brow: 0.002, worry: 0.002 };
+export const Cook: React.FC<P & { dry?: boolean; outfit?: Outfit }> = ({ p, ry, clip = "Idle_Loop", lib = 1, t = 0, bonePose, aim, twist, grip, inPlace, scale, attach, dry, outfit, mood = WORRIED }) => (
+  <Model mood={mood} file="man_b.glb" anims={lib === 1 ? "ual/ual1_ue.glb" : "ual/ual2.glb"} clip={clip} t={t} p={p} ry={ry} scale={scale} outfit={outfit ?? (dry ? COOK_DRY : COOK_BOXERS)} tint={HAIR} bonePose={bonePose} aim={aim} twist={twist} grip={grip} inPlace={inPlace} attach={attach} />
 );
 export const COOK_SKIN = SKIN;
 
@@ -153,8 +156,9 @@ const Harness: React.FC = () => (
 
 const SUIT: Outfit = { top: "#20262d", pants: "#20262d", shoes: "#0e1013", sleeves: 1.4, gloves: "#1f6fb5", wet: 0.25, neckY: 1.56 };
 /** Commercial diver. `helmet={false}` shows the face (after training: the cook himself, skin/hair as Cook). */
-export const Diver: React.FC<P & { helmet?: boolean; lamp?: number; cook?: boolean; glass?: number; helmetNode?: React.ReactNode }> = ({ p, ry, clip = "Swim_Fwd_Loop", lib = 1, t = 0, bonePose, aim, twist, grip, inPlace = true, helmet = true, lamp = 1, cook = false, glass = 0.35, attach = [] }) => (
+export const Diver: React.FC<P & { helmet?: boolean; lamp?: number; cook?: boolean; glass?: number; helmetNode?: React.ReactNode }> = ({ p, ry, clip = "Swim_Fwd_Loop", lib = 1, t = 0, bonePose, aim, twist, grip, inPlace = true, helmet = true, lamp = 1, cook = false, glass = 0.35, attach = [], mood }) => (
   <Model
+    mood={mood}
     file={cook ? "man_b.glb" : "man_c.glb"}
     anims={lib === 1 ? "ual/ual1_ue.glb" : "ual/ual2.glb"}
     clip={clip}

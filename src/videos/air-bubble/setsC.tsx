@@ -12,7 +12,7 @@ import { Umbilical } from "./corridor";
 import { c } from "./cues";
 import { fade, HelmetCam, Pin, Tag } from "./hud";
 import { Beam, Bubbles, C, Caustics, Glow, Motes, SeaCanvas, Spot } from "./kit";
-import { Cook, DiveHelmet, Diver } from "./people";
+import { CALM, Cook, DiveHelmet, Diver } from "./people";
 import { hit, jolt, Set, T, WRECK_R } from "./setsA";
 import { Chamber, ChefHat, Deck, Hut, Palm, SeaSign } from "./topside";
 import { Tug } from "./tug";
@@ -51,7 +51,7 @@ export const SetHear: Set = ({ f }) => {
       </CabinScene>
       <Tag f={f} from={c.day3 - 1} to={c.hammering - 1} big="DAY 3" y={200} size={150} color="#fff" />
       {hits.map((h, i) => (
-        <div key={i} style={{ position: "absolute", left: [170, 620, 350][i], top: [330, 250, 200][i], fontFamily: "Barlow Condensed, sans-serif", fontWeight: 800, fontSize: 150, color: C.warm, opacity: Math.max(0, 1 - Math.max(0, f - h - 5) / 9) * (f >= h ? 1 : 0), transform: `rotate(${[-10, 8, -4][i]}deg) scale(${1 + 0.5 * hit(f, h, 5)})`, textShadow: "0 4px 22px rgba(0,0,0,0.7)" }}>
+        <div key={i} style={{ position: "absolute", left: [150, 610, 330][i], top: [330, 230, 500][i], fontFamily: "Barlow Condensed, sans-serif", fontWeight: 800, fontSize: 150, color: C.warm, opacity: Math.max(0, 1 - Math.max(0, f - h - 5) / 9) * (f >= h ? 1 : 0), transform: `rotate(${[-10, 8, -4][i]}deg) scale(${1 + 0.5 * hit(f, h, 5)})`, textShadow: "0 4px 22px rgba(0,0,0,0.7)" }}>
           BANG
         </div>
       ))}
@@ -185,7 +185,7 @@ export const SetChamber: Set = ({ f }) => {
         <pointLight position={[0, 1.9, 0.1]} intensity={1.8} color="#ffe6bd" distance={3.2} />
         <Deck />
         <Chamber press={press} />
-        <Cook dry clip="Sitting_Idle_Loop" t={t + 1} p={[0.05, 0.32, -0.3]} />
+        <Cook mood={CALM} dry clip="Sitting_Idle_Loop" t={t + 1} p={[0.05, 0.32, -0.3]} />
         <StormSea t={t} rogue={{ z: -200, h: 0 }} flash={0} day={1} lift={-3.6} amp={0.5} />
       </SeaCanvas>
       <Tag f={f} from={c.chamber - 2} top="PRESSURE CHAMBER" big={`DAY ${day}`} y={185} size={140} />
@@ -222,7 +222,7 @@ export const SetLand: Set = ({ f }) => {
       <Palm p={[-5.2, 0, -17]} h={8.2} lean={0.6} seed={3} t={t} />
       <Palm p={[3.0, 0, -22]} h={7.4} lean={0.9} seed={4} t={t} />
       <SeaSign p={[0.66, 0, -2.7]} ry={-0.05} />
-      <Cook dry outfit={LAND} clip="Walk_Loop" t={t} inPlace p={[-0.5, 0, z]} ry={0.05} attach={[{ bone: "Head", node: <ChefHat /> }]} aim={{ head: [0, 1, 0.1] }} />
+      <Cook mood={CALM} dry outfit={LAND} clip="Walk_Loop" t={t} inPlace p={[-0.5, 0, z]} ry={0.05} attach={[{ bone: "Head", node: <ChefHat /> }]} aim={{ head: [0, 1, 0.1] }} />
     </SeaCanvas>
   );
 };
@@ -233,7 +233,7 @@ export const SetDeck: Set = ({ f }) => {
 const DeckShot: Set = ({ f }) => {
   const t = T(f - c.years2);
   const down = ramp(f, c.years2 + 3, c.became - 9, easeInOut);
-  const y = 2.25 - 0.6 * down;
+  const y = 2.25 - 0.645 * down;
   const lock = ramp(f, c.became - 9, c.became - 5);
   const cam: Cam = { pos: [0.55 - 0.3 * down, 1.72, 2.5 - 0.35 * down], look: [0, 1.78, 0], fov: 44 };
   const arm = (k: number) => ({ up: [k * 0.72, 0.2 + 0.65 * (1 - down), 0.55] as V3, lo: [-k * 0.55, 1.0 - 0.1 * down, 0.12] as V3 });
@@ -247,7 +247,7 @@ const DeckShot: Set = ({ f }) => {
         <KeyLight p={[4, 5, 6]} target={[0, 1.4, 0]} intensity={2.4} color="#ffe2bd" size={4} />
         <Deck />
         <StormSea t={t} rogue={{ z: -200, h: 0 }} flash={0} day={1} lift={-3.6} amp={0.5} />
-        <Diver cook helmet={false} clip="Idle_Loop" t={t + 0.3} p={[0, 0, 0]} aim={{ upperarm_l: arm(1).up, lowerarm_l: arm(1).lo, hand_l: [-0.25, 1, 0.1], upperarm_r: arm(-1).up, lowerarm_r: arm(-1).lo, hand_r: [0.25, 1, 0.1] }} grip={{ l: { k: 0.25, thumb: 0.2 }, r: { k: 0.25, thumb: 0.2 } }} />
+        <Diver mood={CALM} cook helmet={false} clip="Idle_Loop" t={t + 0.3} p={[0, 0, 0]} aim={{ upperarm_l: arm(1).up, lowerarm_l: arm(1).lo, hand_l: [-0.25, 1, 0.1], upperarm_r: arm(-1).up, lowerarm_r: arm(-1).lo, hand_r: [0.25, 1, 0.1] }} grip={{ l: { k: 0.25, thumb: 0.2 }, r: { k: 0.25, thumb: 0.2 } }} />
         <DiveHelmet p={[0, y, 0.02]} s={1.06} lamp={lock} glass={0.14} />
       </SeaCanvas>
       <Tag f={f} from={c.years2 - 1} big="2 YEARS LATER" y={195} size={118} color="#fff" />
@@ -259,17 +259,17 @@ const DiveShot: React.FC<{ f: number; from: number }> = ({ f, from }) => {
   const a = T(f - from);
   const y = 1.25 - 2.45 * (1 - Math.exp(-a * 2.4)) - 0.5 * a;
   return (
-    <SeaCanvas cam={{ pos: [0.5, -0.55 - 0.9 * a, 3.3], look: [0, -0.35 - 1.2 * a, 0], fov: 50 }} bg="#0b4a57" fogColor="#0a4450" fog={0.09} env={0.2} ao={1} bloom={0.8}>
+    <SeaCanvas cam={{ pos: [0.5, -0.55 - 0.9 * a, 3.3], look: [0, -0.35 - 1.2 * a, 0], fov: 50 }} bg="#0a4450" fogColor="#0a4450" fog={0.09} env={0.2} ao={1} bloom={0.8}>
       <hemisphereLight args={["#c9fff8", "#0a3038", 1.5]} />
       <directionalLight position={[-2, 8, 3]} intensity={3} color="#ffe9c8" />
       <mesh position={[0, 2.2, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <planeGeometry args={[200, 200]} />
         <meshBasicMaterial color="#d8fff4" />
       </mesh>
-      <Diver cook clip="Swim_Idle_Loop" t={a + 0.5} p={[0, y - 0.9, 0]} glass={0.14} />
+      <Diver mood={CALM} cook clip="Swim_Idle_Loop" t={a + 0.5} p={[0, y - 0.9, 0]} glass={0.14} />
       <Bubbles p={[0, y + 0.1, 0]} born={a + 0.12} burst n={150} spread={0.85} size={0.12} speed={1.6} life={1.6} />
       <Bubbles p={[0, y - 0.6, 0.4]} born={a + 0.12} burst n={90} spread={0.6} size={0.07} speed={1.2} life={1.4} seed={9} />
-      <Shafts p={[0, 0, -4]} w={14} h={9} t={a} o={0.6} color="#ffe9c0" />
+      <Shafts p={[0, -1, -4]} w={16} h={14} t={a} o={0.6} color="#ffe9c0" />
       <Motes c={[0, -1, 1]} box={[5, 5, 4]} n={300} t={a} size={0.01} amb={0.5} />
     </SeaCanvas>
   );

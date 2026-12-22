@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useMemo } from "react";
+import * as THREE from "three";
 import { AbsoluteFill, useVideoConfig } from "remotion";
 import { Cam, project, V3 } from "../../lib/three/core";
 import { fonts } from "../../lib/theme";
-import { easeInOut, easeOut, keys, ramp } from "../../lib/timing";
+import { easeInOut, easeOut, keys, ramp, seeded } from "../../lib/timing";
 import { Cola, ROOM, WATER } from "./cabin";
 import { CabinScene } from "./cabinScene";
 import { c } from "./cues";
@@ -62,7 +63,7 @@ const HourRing: React.FC<{ f: number; from: number; to?: number; h: number; max?
         <circle cx={190} cy={190} r={R} stroke={color} strokeWidth={22} fill="none" strokeLinecap="round" strokeDasharray={`${(L * h) / max} ${L}`} transform="rotate(-90 190 190)" />
       </svg>
       <div style={{ position: "absolute", left: 0, right: 0, top: 96, fontSize: 138, lineHeight: 1, fontWeight: 700, color, fontVariantNumeric: "tabular-nums" }}>{Math.round(h)}</div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 236, fontSize: 40, fontWeight: 600, letterSpacing: 3, color: "#fff" }}>{label}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 238, fontSize: 36, fontWeight: 600, letterSpacing: 0.5, color: "#fff" }}>{label}</div>
     </div>
   );
 };
@@ -163,7 +164,8 @@ export const SetSqueeze: Set = ({ f }) => {
 export const SetClock: Set = ({ f }) => {
   const t = T(f - c.turns) + 2;
   const k = ramp(f, c.turns, c.poison, easeOut);
-  const cam: Cam = { pos: [0.1 - 0.3 * k, 1.72, 4.6 - 0.7 * k], look: [0, 1.62, 0], fov: 46 };
+  const go = ramp(f, c.h58 + 2, c.h58 + 14, easeOut);
+  const cam: Cam = { pos: [0.1 - 0.3 * k, 1.72 + 0.06 * go, 4.6 - 0.6 * k - 0.95 * go], look: [0, 1.62 + 0.13 * go, 0], fov: 46 };
   const h = keys(f, [[c.turns + 14, 14], [c.h58 + 3, 57.6]], easeInOut);
   return (
     <AbsoluteFill>
@@ -266,26 +268,47 @@ export const SetFizz: Set = ({ f }) => {
 };
 /** foam welling out of the neck and running down the glass */
 const Foam: React.FC<{ k: number; t: number }> = ({ k, t }) => {
+  const n = 420;
+  const m = 900;
+  const rnd = useMemo(() => {
+    const r = seeded(71);
+    return Array.from({ length: n + m }, () => [r(), r() * 6.283, r(), r(), r()]);
+  }, []);
+  const mesh = useMemo(() => {
+    const q = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 9), new THREE.MeshStandardMaterial({ roughness: 0.55 }), n + m);
+    const cream = new THREE.Color("#f6e3c8");
+    const cola = new THREE.Color("#8a4a24");
+    for (let i = 0; i < n + m; i++) q.setColorAt(i, i < n ? cream.clone().multiplyScalar(0.82 + 0.18 * (((i * 7) % 13) / 13)) : cream.clone().lerp(cola, i % 4 === 0 ? 0.85 : 0.12 * (i % 3)));
+    q.frustumCulled = false;
+    q.castShadow = true;
+    return q;
+  }, []);
   if (k <= 0) return null;
-  const n = 90;
-  return (
-    <>
-      {Array.from({ length: n }, (_, i) => {
-        const at = (i / n) * 0.9;
-        const age = k - at * 0.8;
-        if (age <= 0) return null;
-        const a = i * 2.399;
-        const h = 0.232 - Math.min(0.13, age * 0.11 * (0.5 + ((i * 7) % 10) / 10));
-        const top = i % 3 === 0;
-        const r = top ? 0.012 * Math.sqrt(((i * 13) % 17) / 17) : 0.0155 + 0.45 * Math.max(0, 0.2 - h) * 0.25;
-        const s = 0.0042 + 0.0045 * (((i * 31) % 11) / 11);
-        return (
-          <mesh key={i} position={[Math.cos(a) * r, top ? 0.234 + 0.012 * Math.abs(Math.sin(t * 5 + i)) : h, Math.sin(a) * r]} scale={Math.min(1, age * 6)}>
-            <sphereGeometry args={[s, 12, 9]} />
-            <meshStandardMaterial color="#f3dcbf" roughness={0.6} />
-          </mesh>
-        );
-      })}
-    </>
-  );
+  const M = new THREE.Matrix4();
+  const put = (i: number, x: number, y: number, z: number, r: number) => mesh.setMatrixAt(i, M.makeScale(r, r, r).setPosition(x, y, z));
+  // running down the glass, following its outline
+  for (let i = 0; i < n; i++) {
+    const age = k - (i / n) * 1.1;
+    const a = rnd[i][1];
+    const run = (0.45 + 0.55 * (((i * 7) % 10) / 10)) * Math.max(0, age) * 0.13;
+    const h = 0.236 - Math.min(0.2, run);
+    const r = 0.0155 + (h < 0.2 ? 0.0215 * Math.min(1, (0.2 - h) / 0.075) : 0);
+    put(i, Math.cos(a) * r, h + 0.0015 * Math.sin(t * 7 + i), Math.sin(a) * r, age <= 0 ? 0 : Math.min(1, age * 6) * (0.0018 + 0.003 * rnd[i][4]));
+  }
+  // the fountain out of the neck: strong at the pop, then it dies down to a simmer
+  for (let i = 0; i < m; i++) {
+    const L = 0.55;
+    const [q0, q1, q2, q3, q4] = rnd[n + i];
+    const u = q0 * L;
+    const born = Math.floor((k - u) / L) * L + u;
+    const age = k - born;
+    const f0 = 0.28 + 0.72 * Math.exp(-born * 1.5);
+    const a = q1 + born * 9;
+    const w = Math.sqrt(q2);
+    const v = (0.7 + 0.6 * q3) * f0;
+    const out = 0.006 * w + (0.05 + 0.13 * w) * f0 * age;
+    put(n + i, Math.cos(a) * out, 0.232 + v * age - 2.6 * age * age, Math.sin(a) * out, born < 0 || i > m * (0.35 + 0.65 * f0) ? 0 : Math.min(1, age * 14) * (0.0009 + 0.0027 * q4 * q4) * (1 + age));
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  return <primitive object={mesh} />;
 };
