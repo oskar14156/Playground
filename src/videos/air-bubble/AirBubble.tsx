@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { FilmLook } from "../../lib/Backdrop";
 import { Captions } from "../../lib/Captions";
 import { LoopBridge } from "../../lib/Loop";
@@ -154,6 +154,23 @@ export const Sound: React.FC = () => (
   </>
 );
 
+/** captions sit lower in two shots where the picture needs their place, and leave before the loop closes */
+const Subs: React.FC = () => {
+  const f = useCurrentFrame();
+  const y = f >= c.swim - 2 && f < c.soLock - 2 ? 0.5 : f >= c.d30 - 2 && f < c.turns - 2 ? 0.77 : 0.7;
+  return (
+    <Sequence durationInFrames={DURATION - 9} layout="none">
+      <Captions
+          words={words}
+          palette={palettes.night}
+          variant="word"
+          y={y}
+          highlight={["bodies,", "grabs", "4:30", "toilet.", "wave", "flips", "30", "11", "die.", "bubble", "black.", "Crayfish", "Coke.", "10", "6.", "dead", "14", "alive.", "4", "58.", "poison", "seawater", "3,", "hammering.", "past", "corpse.", "squeezes", "can't", "nitrogen.", "fizzes,", "pressure", "never", "2"]}
+        />
+    </Sequence>
+  );
+};
+
 export const AirBubble: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
     <World />
@@ -164,13 +181,7 @@ export const AirBubble: React.FC = () => (
     <GlitchCut at={c.thinks - 2} color="#dff5ff" />
     <GlitchCut at={c.after60 - 2} color="#4ceeff" />
     <FilmLook vignette={0.18} />
-    <Captions
-      words={words}
-      palette={palettes.night}
-      variant="word"
-      y={0.7}
-      highlight={["bodies,", "grabs", "4:30", "toilet.", "wave", "flips", "30", "11", "die.", "bubble", "black.", "Crayfish", "Coke.", "10", "6.", "dead", "14", "alive.", "4", "58.", "poison", "seawater", "3,", "hammering.", "past", "corpse.", "squeezes", "can't", "nitrogen.", "fizzes,", "pressure", "never", "2"]}
-    />
+    <Subs />
     <Sound />
   </AbsoluteFill>
 );

@@ -133,8 +133,8 @@ export const SetUp: Set = ({ f }) => {
   const { width, height } = useVideoConfig();
   const k = ramp(f, c.cantGo - 2, c.after60, easeOut);
   const cam: Cam = { pos: [3.6, 6.2, 11.5], look: [0.3 - 0.2 * k, 11.2 + 1.6 * k, 0], fov: 64 };
-  const a = project([0, 12.2, 4], cam, width, height)!;
-  const b = project([0.2, 19.5, 3], cam, width, height)!;
+  const a = project([0.75, 11.7, 5.4], cam, width, height)!;
+  const b = project([1.6, 19.5, 3], cam, width, height)!;
   const o = fade(f, c.up1 - 6);
   const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   return (
@@ -152,10 +152,10 @@ export const SetUp: Set = ({ f }) => {
           <Glow position={[-3, -1, 0]} size={26} color="#eafffb" opacity={0.45} fog={false} />
         </group>
         <Shafts p={[-2, 18, -6]} t={t} o={0.7} w={50} h={34} color="#a5fff2" />
-        <Diver clip="Swim_Idle_Loop" t={t + 0.4} p={[-0.62, 9.6, 4]} ry={0.35} />
-        <Cook clip="Swim_Idle_Loop" t={t + 1.4} p={[0.62, 9.6, 4]} ry={-0.25} attach={[{ bone: "Head", node: <DiveHelmet p={[0, 0.095, 0.02]} s={1.06} lamp={0.6} glass={0.15} /> }]} aim={{ head: [0, 1, -0.35] }} />
-        <Umbilical pts={[[-0.7, 11.1, 3.7], [-1.6, 12.5, 3], [-2.2, 17, 1], [-2.6, 24, 0], [-2.7, 31, 0]]} r={0.03} />
-        <Bubbles p={[-0.5, 11.6, 4]} born={t + 3} n={44} rate={20} spread={0.3} size={0.14} speed={4} life={2.2} />
+        <Diver clip="Swim_Idle_Loop" t={t + 0.4} p={[-0.05, 9.2, 5.4]} ry={0.35} />
+        <Cook clip="Swim_Idle_Loop" t={t + 1.4} p={[1.25, 9.2, 5.4]} ry={-0.25} attach={[{ bone: "Head", node: <DiveHelmet p={[0, 0.095, 0.02]} s={1.06} lamp={0.6} glass={0.15} /> }]} aim={{ head: [0, 1, -0.35] }} />
+        <Umbilical pts={[[-0.13, 10.7, 5.1], [-1.2, 12.5, 4], [-2.2, 17, 1], [-2.6, 24, 0], [-2.7, 31, 0]]} r={0.03} />
+        <Bubbles p={[0.1, 11.2, 5.4]} born={t + 3} n={44} rate={20} spread={0.3} size={0.14} speed={4} life={2.2} />
         <Motes c={[1, 11, 7]} box={[10, 12, 8]} n={600} t={t} size={0.016} amb={0.4} />
       </SeaCanvas>
       <svg width={1080} height={1920} style={{ position: "absolute", opacity: o }}>
@@ -178,7 +178,7 @@ export const SetChamber: Set = ({ f }) => {
   const press = 1 - ramp(f, c.chamber, c.swore + 6, (x) => x) * 0.9;
   return (
     <AbsoluteFill>
-      <SeaCanvas cam={{ pos: [3.4 - 1.2 * k, 2.3, 9.4 - 1.5 * k], look: [0.42, 1.75, 0], fov: 45 }} bg="#8fb7c6" fogColor="#9cc0cb" fog={0.006} env={0.45} ao={1.7} aoR={0.4} bloom={0.55} far={700}>
+      <SeaCanvas cam={{ pos: [2.5 - 0.9 * k, 2.1, 7.4 - 1.2 * k], look: [0.72, 1.86, 0], fov: 45 }} bg="#8fb7c6" fogColor="#9cc0cb" fog={0.006} env={0.45} ao={1.7} aoR={0.4} bloom={0.55} far={700}>
         <StormSky t={t} flash={0} day={1} />
         <hemisphereLight args={["#e7f3ff", "#5a5140", 0.8]} />
         <KeyLight p={[-5, 9, 7]} target={[0, 1, 0]} intensity={2.6} color="#fff0d6" size={7} />
@@ -186,9 +186,7 @@ export const SetChamber: Set = ({ f }) => {
         <Deck />
         <Chamber press={press} />
         <Cook dry clip="Sitting_Idle_Loop" t={t + 1} p={[0.05, 0.32, -0.3]} />
-        <group position={[0, -5.5, -22]}>
-          <StormSea t={t} rogue={{ z: -200, h: 0 }} flash={0} day={1} />
-        </group>
+        <StormSea t={t} rogue={{ z: -200, h: 0 }} flash={0} day={1} lift={-3.6} amp={0.5} />
       </SeaCanvas>
       <Tag f={f} from={c.chamber - 2} top="PRESSURE CHAMBER" big={`DAY ${day}`} y={185} size={140} />
     </AbsoluteFill>
@@ -223,7 +221,7 @@ export const SetLand: Set = ({ f }) => {
       <Palm p={[4.2, 0, -8]} h={7.6} lean={-1.1} seed={2} t={t} />
       <Palm p={[-5.2, 0, -17]} h={8.2} lean={0.6} seed={3} t={t} />
       <Palm p={[3.0, 0, -22]} h={7.4} lean={0.9} seed={4} t={t} />
-      <SeaSign p={[0.82, 0, -2.6]} ry={-0.05} />
+      <SeaSign p={[0.66, 0, -2.7]} ry={-0.05} />
       <Cook dry outfit={LAND} clip="Walk_Loop" t={t} inPlace p={[-0.5, 0, z]} ry={0.05} attach={[{ bone: "Head", node: <ChefHat /> }]} aim={{ head: [0, 1, 0.1] }} />
     </SeaCanvas>
   );
@@ -235,9 +233,9 @@ export const SetDeck: Set = ({ f }) => {
 const DeckShot: Set = ({ f }) => {
   const t = T(f - c.years2);
   const down = ramp(f, c.years2 + 3, c.became - 9, easeInOut);
-  const y = 2.42 - 0.62 * down;
+  const y = 2.25 - 0.6 * down;
   const lock = ramp(f, c.became - 9, c.became - 5);
-  const cam: Cam = { pos: [0.55 - 0.3 * down, 1.72, 2.5 - 0.35 * down], look: [0, 1.82, 0], fov: 44 };
+  const cam: Cam = { pos: [0.55 - 0.3 * down, 1.72, 2.5 - 0.35 * down], look: [0, 1.78, 0], fov: 44 };
   const arm = (k: number) => ({ up: [k * 0.72, 0.2 + 0.65 * (1 - down), 0.55] as V3, lo: [-k * 0.55, 1.0 - 0.1 * down, 0.12] as V3 });
   return (
     <AbsoluteFill>
@@ -248,9 +246,7 @@ const DeckShot: Set = ({ f }) => {
         <directionalLight position={[-4, 3.2, -6]} intensity={4.2} color="#ffb869" />
         <KeyLight p={[4, 5, 6]} target={[0, 1.4, 0]} intensity={2.4} color="#ffe2bd" size={4} />
         <Deck />
-        <group position={[0, -5.2, -16]}>
-          <StormSea t={t} rogue={{ z: -200, h: 0 }} flash={0} day={1} />
-        </group>
+        <StormSea t={t} rogue={{ z: -200, h: 0 }} flash={0} day={1} lift={-3.6} amp={0.5} />
         <Diver cook helmet={false} clip="Idle_Loop" t={t + 0.3} p={[0, 0, 0]} aim={{ upperarm_l: arm(1).up, lowerarm_l: arm(1).lo, hand_l: [-0.25, 1, 0.1], upperarm_r: arm(-1).up, lowerarm_r: arm(-1).lo, hand_r: [0.25, 1, 0.1] }} grip={{ l: { k: 0.25, thumb: 0.2 }, r: { k: 0.25, thumb: 0.2 } }} />
         <DiveHelmet p={[0, y, 0.02]} s={1.06} lamp={lock} glass={0.14} />
       </SeaCanvas>
@@ -261,7 +257,7 @@ const DeckShot: Set = ({ f }) => {
 /** he drops into the sea — a white burst that clears onto the first frame of the video */
 const DiveShot: React.FC<{ f: number; from: number }> = ({ f, from }) => {
   const a = T(f - from);
-  const y = 1.7 - 2.9 * (1 - Math.exp(-a * 2.4)) - 0.5 * a;
+  const y = 1.25 - 2.45 * (1 - Math.exp(-a * 2.4)) - 0.5 * a;
   return (
     <SeaCanvas cam={{ pos: [0.5, -0.55 - 0.9 * a, 3.3], look: [0, -0.35 - 1.2 * a, 0], fov: 50 }} bg="#0b4a57" fogColor="#0a4450" fog={0.09} env={0.2} ao={1} bloom={0.8}>
       <hemisphereLight args={["#c9fff8", "#0a3038", 1.5]} />

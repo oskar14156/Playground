@@ -26,7 +26,7 @@ export const seaH = (x: number, z: number, t: number, r: Rogue) => {
   return y + rogueH(x, z, r);
 };
 
-export const StormSea: React.FC<{ t: number; rogue: Rogue; flash: number; lampAt?: V3; day?: number }> = ({ t, rogue, flash, lampAt = [0, 5, 0], day = 0 }) => {
+export const StormSea: React.FC<{ t: number; rogue: Rogue; flash: number; lampAt?: V3; day?: number; lift?: number; amp?: number }> = ({ t, rogue, flash, lampAt = [0, 5, 0], day = 0, lift = 0, amp = 1 }) => {
   const geo = useMemo(() => {
     const g = new THREE.PlaneGeometry(260, 230, 420, 400);
     g.rotateX(-Math.PI / 2);
@@ -36,12 +36,12 @@ export const StormSea: React.FC<{ t: number; rogue: Rogue; flash: number; lampAt
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
-        uniforms: { uT: { value: 0 }, uR: { value: new THREE.Vector2() }, uF: { value: 0 }, uL: { value: new THREE.Vector3() }, uDay: { value: 0 } },
-        vertexShader: `uniform float uT; uniform vec2 uR; varying vec3 vW; varying vec3 vNn; varying float vRg; varying float vH;
+        uniforms: { uT: { value: 0 }, uR: { value: new THREE.Vector2() }, uF: { value: 0 }, uL: { value: new THREE.Vector3() }, uDay: { value: 0 }, uY: { value: new THREE.Vector2(0, 1) } },
+        vertexShader: `uniform float uT; uniform vec2 uR; uniform vec2 uY; varying vec3 vW; varying vec3 vNn; varying float vRg; varying float vH;
           float rg(vec2 p){ float s = p.y - uR.x - 0.0016 * p.x * p.x; float w = s > 0.0 ? 6.2 : 24.0; return uR.y * exp(-pow(s / w, 2.0)) * exp(-pow(p.x / 95.0, 2.0)); }
           float hh(vec2 p){ float y = 0.0; ${W.map(([dx, dz, k, a, w]) => `y += ${a.toFixed(3)} * sin(dot(vec2(${dx.toFixed(3)}, ${dz.toFixed(3)}), p) * ${k.toFixed(3)} - uT * ${w.toFixed(3)});`).join(" ")} return y + rg(p); }
-          vec3 pt(vec2 p){ float r = rg(p); float h = hh(p); return vec3(p.x, h, p.y + 0.42 * r * smoothstep(0.35, 1.0, r / max(uR.y, 0.01)) * step(0.5, uR.y)); }
-          void main(){ vec2 p = position.xz; vec3 a = pt(p); vec3 b = pt(p + vec2(0.25, 0.0)); vec3 c = pt(p + vec2(0.0, 0.25)); vNn = normalize(cross(c - a, b - a)); vW = a; vRg = rg(p) / max(uR.y, 0.01) * step(1.0, uR.y); vH = a.y; gl_Position = projectionMatrix * viewMatrix * vec4(a, 1.0); }`,
+          vec3 pt(vec2 p){ float r = rg(p); float h = uY.x + uY.y * hh(p); return vec3(p.x, h, p.y + 0.42 * r * smoothstep(0.35, 1.0, r / max(uR.y, 0.01)) * step(0.5, uR.y)); }
+          void main(){ vec2 p = position.xz; vec3 a = pt(p); vec3 b = pt(p + vec2(0.25, 0.0)); vec3 c = pt(p + vec2(0.0, 0.25)); vNn = normalize(cross(c - a, b - a)); vW = a; vRg = rg(p) / max(uR.y, 0.01) * step(1.0, uR.y); vH = a.y - uY.x; gl_Position = projectionMatrix * viewMatrix * vec4(a, 1.0); }`,
         fragmentShader: `${NOISE} uniform float uT; uniform float uF; uniform vec3 uL; uniform vec2 uR; uniform float uDay; varying vec3 vW; varying vec3 vNn; varying float vRg; varying float vH;
           void main(){
             vec3 V = normalize(cameraPosition - vW);
@@ -81,6 +81,7 @@ export const StormSea: React.FC<{ t: number; rogue: Rogue; flash: number; lampAt
       }),
     [],
   );
+  mat.uniforms.uY.value.set(lift, amp);
   const u = mat.uniforms;
   u.uT.value = t;
   u.uR.value.set(rogue.z, rogue.h);
@@ -243,8 +244,16 @@ export const Seabed: React.FC<{ size?: number; rocks?: boolean; color?: string }
 
 /** Things that fell off the tug: tyres, crates, hard hats, a rope. */
 export const Debris: React.FC = () => {
-  const m = { rub: steel({ color: "#17191b", rust: 0, rough: 0.9, metal: 0 }), crate: steel({ color: "#b98a3e", rust: 0.2, rough: 0.8, metal: 0 }), box: steel({ color: "#3f6f8f", rust: 0.4 }) };
-  const c = useMemo(() => boxes([{ p: [0, 0, 0], s: [0.9, 0.62, 0.62], r: 0.04 }]), []);
+  const m = { rub: steel({ color: "#17191b", rust: 0, rough: 0.9, metal: 0 }), crate: steel({ color: "#8d6f42", rust: 0.45, algae: 0.4, rough: 0.8, metal: 0 }), box: steel({ color: "#3d5f70", rust: 0.55, algae: 0.4 }) };
+  const c = useMemo(() => boxes([
+          { p: [0, 0, 0], s: [0.84, 0.56, 0.56], r: 0.02 },
+          ...[-1, 1].flatMap((a) => [
+            ...[-1, 1].map((b) => ({ p: [0, a * 0.29, b * 0.29] as V3, s: [0.94, 0.09, 0.09] as V3, r: 0.012 })),
+            ...[-1, 1].map((b) => ({ p: [a * 0.43, 0, b * 0.29] as V3, s: [0.09, 0.6, 0.09] as V3, r: 0.012 })),
+            ...[-1, 1].map((b) => ({ p: [a * 0.43, b * 0.29, 0] as V3, s: [0.09, 0.09, 0.6] as V3, r: 0.012 })),
+            { p: [0, 0, a * 0.295] as V3, s: [0.96, 0.08, 0.05] as V3, r: 0.01, rot: [0, 0, 0.55] as V3 },
+          ]),
+        ]), []);
   const items: [V3, V3, "tyre" | "crate" | "box" | "hat"][] = [
     [[6.5, 0.2, 9.5], [1.3, 0.2, 0], "tyre"],
     [[-3.5, 0.3, 10.8], [0.2, 0.5, 0.25], "crate"],

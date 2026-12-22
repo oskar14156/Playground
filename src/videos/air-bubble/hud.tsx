@@ -45,7 +45,7 @@ export const Pin: React.FC<{ f: number; from: number; to?: number; at: { x: numb
 };
 
 /** Vertical measuring bracket between two screen heights. */
-export const Bracket: React.FC<{ f: number; from: number; to?: number; x: number; y0: number; y1: number; text: string; sub?: string; color?: string; side?: 1 | -1 }> = ({ f, from, to = 1e9, x, y0, y1, text, sub, color = C.warm, side = 1 }) => {
+export const Bracket: React.FC<{ f: number; from: number; to?: number; x: number; y0: number; y1: number; text: string; sub?: string; color?: string; side?: 1 | -1; dy?: number }> = ({ f, from, to = 1e9, dy = 0, x, y0, y1, text, sub, color = C.warm, side = 1 }) => {
   const o = fade(f, from, to);
   if (o <= 0) return null;
   const k = ramp(f, from, from + 10, easeOut);
@@ -59,7 +59,7 @@ export const Bracket: React.FC<{ f: number; from: number; to?: number; x: number
           <path key={i} d={`M ${x - side * 26} ${a} H ${x} V ${b} H ${x - side * 26}`} stroke={s} strokeWidth={i ? 6 : 12} fill="none" />
         ))}
       </svg>
-      <div style={{ position: "absolute", top: m - 58, ...(side > 0 ? { left: x + 18 } : { right: 1080 - x + 18 }), fontFamily: fonts.hud, textShadow: shadow, lineHeight: 1.02, whiteSpace: "nowrap" }}>
+      <div style={{ position: "absolute", top: m - 58 + dy, ...(side > 0 ? { left: x + 18 } : { right: 1080 - x + 18 }), fontFamily: fonts.hud, textShadow: shadow, lineHeight: 1.02, whiteSpace: "nowrap" }}>
         <div style={{ fontSize: 72, fontWeight: 700, color }}>{text}</div>
         {sub ? <div style={{ fontSize: 46, fontWeight: 600, color: "#fff" }}>{sub}</div> : null}
       </div>

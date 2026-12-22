@@ -113,7 +113,7 @@ const Porthole: Set = ({ f }) => {
   );
 };
 /** the same air at 0, 10, 20, 30 m: 24 → 12 → 8 → 6 m³ (Boyle) */
-const COL = { top: 13.2, bot: -9.4 };
+const COL = { top: 13.2, bot: -2.95 };
 const yAt = (d: number) => COL.top + ((COL.bot - COL.top) * d) / 30;
 export const SetSqueeze: Set = ({ f }) => {
   const t = T(f - c.d30);
@@ -189,7 +189,7 @@ export const SetBreath: Set = ({ f }) => {
       {/* CO₂ gauge */}
       <div style={{ position: "absolute", left: 110, right: 110, top: 200, opacity: fade(f, c.poison + 6), fontFamily: fonts.hud, textShadow: "0 2px 12px rgba(0,0,0,0.7)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 54, fontWeight: 700, color: "#fff" }}>
-          <span>CO₂ HE BREATHES OUT</span>
+          <span>CO<span style={{ fontSize: 36, position: "relative", top: 10 }}>2</span> HE BREATHES OUT</span>
           <span style={{ color: C.danger }}>5% DEADLY</span>
         </div>
         <div style={{ position: "relative", height: 34, marginTop: 14, background: "rgba(2,16,20,0.7)", borderRadius: 17, overflow: "hidden" }}>
@@ -243,7 +243,7 @@ export const SetFizz: Set = ({ f }) => {
         </SeaCanvas>
       </div>
       <div style={{ position: "absolute", left: 0, top: 1920 - H, width: 1080, height: H, overflow: "hidden" }}>
-        <SeaCanvas h={H} cam={jolt({ pos: [0.06, 0.24, 0.62], look: [0, 0.185, 0], fov: 32 }, f, 0.004 * hit(f, c.fizzes - 2, 14))} bg="#0c1d22" env={0.45} ao={0.8} aoR={0.03} bloom={0.6}>
+        <SeaCanvas h={H} cam={jolt({ pos: [0.05, 0.2, 0.5], look: [0, 0.172, 0], fov: 32 }, f, 0.004 * hit(f, c.fizzes - 2, 14))} bg="#0c1d22" env={0.45} ao={0.8} aoR={0.03} bloom={0.6}>
           <hemisphereLight args={["#d9f6ff", "#20343a", 1.1]} />
           <directionalLight position={[1, 2, 2]} intensity={2.4} color="#fff0dc" />
           <pointLight position={[-0.3, 0.2, -0.25]} intensity={0.6} color="#ff9a4a" />

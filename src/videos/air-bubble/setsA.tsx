@@ -84,7 +84,7 @@ const HookFace: Set = ({ f }) => {
     </SeaCanvas>
   );
 };
-export const SetHook: Set = ({ f }) => (f < c.oneOf ? <HookHall f={f} /> : f < c.handEnd - 6 ? <HookGrab f={f} /> : <HookFace f={f} />);
+export const SetHook: Set = ({ f }) => (f < c.oneOf ? <><HookHall f={f} /><Tag f={f} from={-20} to={c.oneOf - 8} big="TRUE STORY" y={180} size={104} color={C.warm} /></> : f < c.handEnd - 6 ? <HookGrab f={f} /> : <HookFace f={f} />);
 
 // ───────────────────────── 2 STORM ─────────────────────────
 const flashAt = (f: number, at: number[]) => at.reduce((m, a) => Math.max(m, f < a ? 0 : f - a < 2 ? 0.55 : f - a < 4 ? 0.15 : Math.exp(-(f - a - 4) / 7)), 0);
@@ -272,7 +272,7 @@ export const SetBubble: Set = ({ f }) => {
   const t = T(f - c.lastBubble) + 1;
   const { width, height } = useVideoConfig();
   const k = ramp(f, c.lastBubble - 8, c.pitch + 8, easeOut);
-  const cam: Cam = { pos: [0.1, 1.6, 5.9 - 0.75 * k], look: [0, 1.3, 0], fov: 46 };
+  const cam: Cam = { pos: [0.1 - 0.06 * t, 1.6, 6.0 - 0.6 * k - 0.16 * t], look: [0, 1.3, 0], fov: 46 };
   const a = project([1.72, ROOM.h, ROOM.z1], cam, width, height)!;
   const b = project([1.72, WATER, ROOM.z1], cam, width, height)!;
   return (
@@ -280,7 +280,7 @@ export const SetBubble: Set = ({ f }) => {
       <CabinScene cam={cam} t={t} bg="#021a20">
         <HullSection t={t} />
       </CabinScene>
-      <Bracket f={f} from={c.lastBubble + 4} x={Math.min(a.x, 1010) - 22} y0={a.y + 6} y1={b.y - 4} side={-1} text="1.2 m" sub="4 ft of air" />
+      <Bracket f={f} from={c.lastBubble + 4} x={Math.min(a.x, 1010) - 22} y0={a.y + 6} y1={b.y - 4} side={-1} dy={-190} text="1.2 m" sub="4 ft of air" />
     </AbsoluteFill>
   );
 };

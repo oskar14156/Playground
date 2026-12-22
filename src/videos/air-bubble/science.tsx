@@ -4,7 +4,7 @@ import { V3 } from "../../lib/three/core";
 import { Cyl } from "../../lib/three/diorama";
 import { Model } from "../../lib/three/gltf";
 import { seeded } from "../../lib/timing";
-import { NOISE } from "./kit";
+import { bubbleTexture, NOISE } from "./kit";
 
 /** Glass box with glowing edges; `dots` air molecules inside keep their number when the box shrinks. */
 export const AirBox: React.FC<{ p: V3; s: number | V3; t: number; color?: string; o?: number; dots?: number; seed?: number; size?: number; edge?: number; fill?: number }> = ({ p, s, t, color = "#8fe9ff", o = 1, dots = 14, seed = 1, size = 0.03, edge = 0.012, fill = 0.1 }) => {
@@ -176,14 +176,32 @@ export const Vein: React.FC<{ t: number; flow: number; fizz: number }> = ({ t, f
         if (k <= 0) return null;
         const s = b.s * k * (1 + 0.04 * Math.sin(t * 9 + b.a));
         return (
-          <mesh key={i} position={[b.x + 0.12 * flow * 0.1, b.y + 0.05 * Math.sin(t * 3 + b.a), b.z + 0.25]} renderOrder={4}>
-            <sphereGeometry args={[s, 28, 20]} />
-            <meshPhysicalMaterial color="#eafcff" roughness={0.03} transparent opacity={0.42} clearcoat={1} clearcoatRoughness={0.02} depthWrite={false} emissive="#9fdcea" emissiveIntensity={0.18} />
-          </mesh>
+          <group key={i} position={[b.x + 0.12 * flow * 0.1, b.y + 0.05 * Math.sin(t * 3 + b.a), b.z + 0.25]}>
+            {/* glassy gas: a pale body, then the rim and highlight of a real bubble */}
+            <sprite scale={s * 1.9} renderOrder={4}>
+              <spriteMaterial map={discTexture()} color="#e6fbff" transparent opacity={0.2} depthWrite={false} />
+            </sprite>
+            <sprite scale={s * 2.05} renderOrder={5}>
+              <spriteMaterial map={bubbleTexture()} color="#ffffff" transparent opacity={1} depthWrite={false} toneMapped={false} />
+            </sprite>
+          </group>
         );
       })}
     </group>
   );
+};
+
+let disc: THREE.CanvasTexture | null = null;
+const discTexture = () => {
+  if (disc) return disc;
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#fff";
+  g.beginPath();
+  g.arc(64, 64, 62, 0, 7);
+  g.fill();
+  return (disc = new THREE.CanvasTexture(c));
 };
 
 /** Red breath: CO₂ puffs from the mouth, fills the pocket, and is taken up by the water (`soak` 0–1). */

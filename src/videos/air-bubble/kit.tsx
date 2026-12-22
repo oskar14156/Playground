@@ -277,7 +277,7 @@ export const Motes: React.FC<{ c: V3; box: V3; n?: number; t: number; size?: num
 
 // ───────────────────────── bubbles ─────────────────────────
 let bubTex: THREE.CanvasTexture | null = null;
-const bubbleTexture = () => {
+export const bubbleTexture = () => {
   if (bubTex) return bubTex;
   const c = document.createElement("canvas");
   c.width = c.height = 128;
