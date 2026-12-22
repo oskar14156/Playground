@@ -296,3 +296,199 @@ export const ChefHat: React.FC = () => (
     </mesh>
   </group>
 );
+
+// ───────────────────────── real clothes over the body (attached to the bones) ─────────────────────────
+/** rows of [y, half width, half depth, z] → an elliptical garment with soft folds */
+const garment = (rows: [number, number, number, number][], fold = 0.004, seed = 1) => {
+  const nu = 64;
+  const cv = new THREE.CatmullRomCurve3(rows.map((r) => new THREE.Vector3(r[1], r[0], r[2])));
+  const zs = new THREE.CatmullRomCurve3(rows.map((r) => new THREE.Vector3(r[3], r[0], 0)));
+  const nv = 40;
+  const pos: number[] = [];
+  const idx: number[] = [];
+  for (let j = 0; j <= nv; j++) {
+    const a = cv.getPoint(j / nv);
+    const z = zs.getPoint(j / nv).x;
+    for (let i = 0; i <= nu; i++) {
+      const u = (i / nu) * Math.PI * 2;
+      const k = 1 + (fold / 0.15) * (Math.sin(u * 5 + a.y * 9 + seed) * 0.6 + Math.sin(u * 9 - a.y * 23 + seed * 2) * 0.4) * (1 - j / nv);
+      const sx = Math.sign(Math.cos(u)) * Math.pow(Math.abs(Math.cos(u)), 0.86);
+      const sz = Math.sign(Math.sin(u)) * Math.pow(Math.abs(Math.sin(u)), 0.86);
+      pos.push(sx * a.x * k, a.y, z + sz * a.z * k);
+    }
+  }
+  for (let j = 0; j < nv; j++)
+    for (let i = 0; i < nu; i++) {
+      const b = j * (nu + 1) + i;
+      idx.push(b, b + nu + 1, b + 1, b + 1, b + nu + 1, b + nu + 2);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+};
+const Cloth: React.FC<{ g: THREE.BufferGeometry; color: string }> = ({ g, color }) => (
+  <mesh geometry={g} castShadow receiveShadow>
+    <meshStandardMaterial color={color} roughness={0.92} side={THREE.DoubleSide} />
+  </mesh>
+);
+/** double-breasted jacket; world-aligned around spine_03 (bind pose, 1.311 m up) */
+const Jacket: React.FC<{ color?: string }> = ({ color = "#f1efe8" }) => {
+  const g = useMemo(() => garment([[0.79, 0.222, 0.215, 0.01], [0.86, 0.21, 0.192, 0.006], [0.98, 0.182, 0.155, 0.0], [1.1, 0.178, 0.15, 0.008], [1.24, 0.2, 0.155, 0.01], [1.35, 0.222, 0.155, 0.0], [1.43, 0.222, 0.128, -0.02], [1.485, 0.15, 0.1, -0.035], [1.52, 0.088, 0.085, -0.035], [1.55, 0.078, 0.078, -0.03]]), []);
+  return (
+    <group rotation={[0.222, 0, 0]}>
+      <group position={[0, -1.311, 0]}>
+        <Cloth g={g} color={color} />
+        {[1.0, 1.09, 1.18, 1.27, 1.36].map((y, i) => [-1, 1].map((k) => <Cyl key={`${y}${k}`} p={[k * 0.052, y, [0.151, 0.153, 0.16, 0.162, 0.15][i]]} r={0.0105} h={0.012} rot={[Math.PI / 2, 0, 0]} seg={14} color="#23262a" rough={0.4} />))}
+        <mesh position={[0, 1.532, -0.03]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.079, 0.011, 10, 40]} />
+          <meshStandardMaterial color="#c8402c" roughness={0.9} />
+        </mesh>
+      </group>
+    </group>
+  );
+};
+/** a tube along a limb bone (+y) */
+const Tube: React.FC<{ r: [number, number, number]; y0: number; y1: number; color: string; seed?: number }> = ({ r, y0, y1, color, seed = 1 }) => {
+  const g = useMemo(() => garment([[y0, r[0], r[0], 0], [(y0 + y1) / 2, r[1], r[1], 0], [y1, r[2], r[2], 0]].map((q) => q as [number, number, number, number]), 0.005, seed), [r[0], r[1], r[2], y0, y1, seed]);
+  return <Cloth g={g} color={color} />;
+};
+const Ball: React.FC<{ r: number; color: string; y?: number }> = ({ r, color, y = 0 }) => (
+  <mesh position={[0, y, 0]} castShadow receiveShadow>
+    <sphereGeometry args={[r, 28, 20]} />
+    <meshStandardMaterial color={color} roughness={0.92} />
+  </mesh>
+);
+/** foot bone → world axes (bind pose), origin at the ankle, sole at y = -0.086 */
+const FOOT: V3 = [-2.04, 0, 0];
+const Shoe: React.FC<{ color: string; sole?: string }> = ({ color, sole = "#e9e4d8" }) => (
+  <group rotation={FOOT}>
+    <RB p={[0, -0.036, 0.068]} s={[0.112, 0.088, 0.285]} r={0.042} color={color} rough={0.7} />
+    <RB p={[0, -0.079, 0.068]} s={[0.118, 0.026, 0.297]} r={0.012} color={sole} rough={0.8} />
+    <Cyl p={[0, 0.03, -0.004]} r={0.062} r2={0.058} h={0.09} color={color} rough={0.75} />
+  </group>
+);
+export const chefClothes = (trousers = "#34465c") =>
+  [
+    { bone: "Head", node: <ChefHat /> },
+    { bone: "spine_03", node: <Jacket /> },
+    ...["l", "r"].flatMap((k, i) => [
+      { bone: `upperarm_${k}`, node: <><Ball r={0.098} color="#f1efe8" y={0.0} /><Tube r={[0.097, 0.092, 0.088]} y0={0} y1={0.2} color="#f1efe8" seed={i + 2} /></> },
+      { bone: `thigh_${k}`, node: <Tube r={[0.09, 0.1, 0.083]} y0={0.04} y1={0.43} color={trousers} seed={i + 4} /> },
+      { bone: `calf_${k}`, node: <><Ball r={0.083} color={trousers} /><Tube r={[0.083, 0.082, 0.078]} y0={0} y1={0.4} color={trousers} seed={i + 6} /></> },
+      { bone: `foot_${k}`, node: <Shoe color="#23262b" /> },
+    ]),
+  ];
+/** neoprene boots, optional fins — for `<Diver attach>` */
+export const diveFeet = (fins = false) =>
+  ["l", "r"].map((k) => ({
+    bone: `foot_${k}`,
+    node: (
+      <>
+        <Shoe color="#1a1f25" sole="#0d1013" />
+        {fins ? (
+          <group rotation={FOOT}>
+            <RB p={[0, -0.05, 0.1]} s={[0.15, 0.085, 0.24]} r={0.036} color="#e0b81f" rough={0.45} />
+            <mesh geometry={finGeo()} position={[0, -0.06, 0.16]} castShadow>
+              <meshStandardMaterial color="#e0b81f" roughness={0.42} side={THREE.DoubleSide} />
+            </mesh>
+            {[-1, 1].map((s) => (
+              <RB key={s} p={[s * 0.092, -0.055, 0.4]} s={[0.014, 0.034, 0.5]} r={0.006} rot={[0, s * 0.07, 0]} color="#22262b" rough={0.6} />
+            ))}
+          </group>
+        ) : null}
+      </>
+    ),
+  }));
+let fin: THREE.BufferGeometry | undefined;
+const finGeo = () => {
+  if (fin) return fin;
+  const sh = new THREE.Shape([[-0.07, 0], [-0.115, 0.47], [-0.05, 0.5], [0, 0.47], [0.05, 0.5], [0.115, 0.47], [0.07, 0]].map(([x, y]) => new THREE.Vector2(x, y)));
+  fin = new THREE.ExtrudeGeometry(sh, { depth: 0.012, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 2 });
+  fin.rotateX(Math.PI / 2);
+  return fin;
+};
+
+// ───────────────────────── roadside greenery ─────────────────────────
+/** grass tufts along the sandy road + a far line of trees that closes the horizon */
+export const Roadside: React.FC = () => {
+  const { tufts, bushes } = useMemo(() => {
+    const rnd = seeded(77);
+    const blade = new THREE.BufferGeometry();
+    const p: number[] = [];
+    const ix: number[] = [];
+    for (let i = 0; i < 22; i++) {
+      const a = rnd() * 6.283;
+      const lean = 0.08 + rnd() * 0.3;
+      const h = 0.16 + rnd() * 0.3;
+      const x = Math.cos(a) * 0.05 * rnd();
+      const z = Math.sin(a) * 0.05 * rnd();
+      const w = 0.012;
+      const b = p.length / 3;
+      const [dx, dz] = [-Math.sin(a) * w, Math.cos(a) * w];
+      p.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x + Math.cos(a) * lean * 0.4 + dx * 0.7, h * 0.62, z + Math.sin(a) * lean * 0.4 + dz * 0.7, x + Math.cos(a) * lean * 0.4 - dx * 0.7, h * 0.62, z + Math.sin(a) * lean * 0.4 - dz * 0.7, x + Math.cos(a) * lean, h, z + Math.sin(a) * lean);
+      ix.push(b, b + 1, b + 2, b, b + 2, b + 3, b + 3, b + 2, b + 4);
+    }
+    blade.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+    blade.setIndex(ix);
+    blade.computeVertexNormals();
+    const o = new THREE.Object3D();
+    const col = new THREE.Color();
+    const mk = (g: THREE.BufferGeometry, n: number, m: THREE.Material, put: (i: number) => void, hue: () => THREE.Color) => {
+      const im = new THREE.InstancedMesh(g, m, n);
+      for (let i = 0; i < n; i++) {
+        put(i);
+        o.updateMatrix();
+        im.setMatrixAt(i, o.matrix);
+        im.setColorAt(i, hue());
+      }
+      im.castShadow = true;
+      im.receiveShadow = true;
+      im.frustumCulled = false;
+      return im;
+    };
+    const tufts = mk(
+      blade,
+      900,
+      new THREE.MeshStandardMaterial({ roughness: 0.9, side: THREE.DoubleSide }),
+      () => {
+        const s = rnd() < 0.5 ? -1 : 1;
+        const near = rnd() < 0.6;
+        o.position.set(s * (near ? 1.15 + rnd() * rnd() * 3.4 : 3 + rnd() * 9), 0, near ? 2.6 - rnd() * 12 : -2 - rnd() * 26);
+        o.rotation.set(0, rnd() * 6.283, 0);
+        o.scale.setScalar(0.6 + rnd() * 0.9);
+      },
+      () => col.setHSL(0.2 + rnd() * 0.07, 0.5 + rnd() * 0.15, 0.13 + rnd() * 0.1)
+    );
+    const leaf = new THREE.SphereGeometry(1, 44, 30);
+    const a = leaf.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < a.count; i++) {
+      const [x, y, z] = [a.getX(i), a.getY(i), a.getZ(i)];
+      const k = 0.8 + 0.1 * Math.sin(x * 7 + y * 5) + 0.09 * Math.sin(z * 9 - y * 6 + x * 3) + 0.07 * Math.sin(x * 19 + z * 15) * Math.sin(y * 21 + x * 5);
+      a.setXYZ(i, x * k, y * k, z * k);
+    }
+    leaf.computeVertexNormals();
+    const bushes = mk(
+      leaf,
+      150,
+      new THREE.MeshStandardMaterial({ roughness: 1 }),
+      (i) => {
+        const far = i < 110;
+        const r = far ? 1.6 + rnd() * 2.4 : 0.35 + rnd() * 0.5;
+        const s = rnd() < 0.5 ? -1 : 1;
+        o.position.set(far ? (rnd() - 0.5) * 90 : s * (3.6 + rnd() * 6), r * 0.45, far ? -46 - rnd() * 16 : -6 - rnd() * 20);
+        o.rotation.set(rnd() * 0.4, rnd() * 6.283, 0);
+        o.scale.set(r * 1.25, r, r * 1.1);
+      },
+      () => col.setHSL(0.24 + rnd() * 0.06, 0.38 + rnd() * 0.12, 0.17 + rnd() * 0.09)
+    );
+    return { tufts, bushes };
+  }, []);
+  return (
+    <>
+      <primitive object={tufts} />
+      <primitive object={bushes} />
+    </>
+  );
+};

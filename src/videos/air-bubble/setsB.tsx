@@ -22,7 +22,9 @@ for (let y = 0; y < 5; y++) for (const x of [0, 1]) CUBES.push([x - 0.02, y, 0])
 export const SetMath: Set = ({ f }) => {
   const t = T(f - c.person);
   const k = ramp(f, c.person, c.soDead, (x) => x);
-  const cam: Cam = { pos: [2.3 - 1.0 * k, 2.0, 11.2 - 0.5 * k], look: [0.06, 2.95, 0], fov: 42 };
+  const q = ramp(f, c.person + 3, c.ten + 6, easeInOut);
+  const mix = (a: number, b: number) => a + (b - a) * q;
+  const cam: Cam = { pos: [mix(0.1, 2.3 - 1.0 * k), mix(1.5, 2.0), mix(4.7, 11.2 - 0.5 * k)], look: [mix(-0.62, 0.06), mix(1.42, 2.95), 0], fov: 42 };
   const his = f >= c.hisBubble;
   return (
     <AbsoluteFill>
@@ -39,7 +41,7 @@ export const SetMath: Set = ({ f }) => {
         {CUBES.map((p, i) => {
           const on = ramp(f, c.person + 4 + i * 2.6, c.person + 11 + i * 2.6, easeOut);
           const gone = i >= 6 ? ramp(f, c.six - 4 + (9 - i) * 2.5, c.six + 4 + (9 - i) * 2.5) : 0;
-          return <AirBox key={i} p={[p[0] + 0.02, p[1] + 0.52 + (1 - on) * 0.7 + gone * 0.8, p[2]]} s={0.95 * (0.6 + 0.4 * on)} t={t} seed={i + 1} color={gone > 0.02 ? "#ff6a55" : his ? "#ffc27a" : "#8fe9ff"} o={on * (1 - gone)} dots={11} size={0.022} edge={0.016} fill={0.09} />;
+          return <AirBox key={i} p={[p[0] + 0.02 + gone * 0.5, p[1] + 0.52 + (1 - on) * 0.12 - gone * 0.1, p[2] - gone * 2.2 + (1 - on) * 1.1]} s={0.95 * (0.6 + 0.4 * on) * (1 - 0.45 * gone)} t={t} seed={i + 1} color={gone > 0.02 ? "#ff6a55" : his ? "#ffc27a" : "#8fe9ff"} o={on * (1 - gone)} dots={11} size={0.022} edge={0.016} fill={0.09} />;
         })}
         <Motes c={[0, 2, 2]} box={[8, 5, 6]} n={300} t={t} size={0.012} amb={0.3} />
       </SeaCanvas>

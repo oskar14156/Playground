@@ -70,8 +70,8 @@ export const Sound: React.FC = () => (
     <Sfx at={0} name="bubbles" volume={0.3} />
     <Sfx at={2} name="hum" volume={0.22} />
     <Sfx at={c.oneOf - 6} name="creak" volume={0.26} />
-    <Sfx at={c.grabs} name="impact" volume={0.72} />
-    <Sfx at={c.grabs + 1} name="bubbles" volume={0.5} />
+    <Sfx at={c.grabs} name="impact" volume={0.62} />
+    <Sfx at={c.grabs + 1} name="bubbles" volume={0.38} />
     <Sfx at={c.handEnd - 6} name="bass808" volume={0.42} />
     {/* storm */}
     <Sfx at={c.h60 - 3} name="whoosh_fast" volume={0.44} />
@@ -81,15 +81,15 @@ export const Sound: React.FC = () => (
     <Sfx at={c.toilet + 1} name="pop" volume={0.3} />
     <Sfx at={c.thenWave - 4} name="riser" volume={0.4} />
     <Sfx at={c.wave} name="rumble" volume={0.5} />
-    <Sfx at={c.hits + 4} name="boom" volume={0.58} />
-    <Sfx at={c.hits + 6} name="splash" volume={0.6} />
-    <Sfx at={c.flips} name="creak" volume={0.5} />
-    <Sfx at={c.over} name="splash" volume={0.44} />
-    <Sfx at={c.sinks} name="bubbles" volume={0.5} />
+    <Sfx at={c.hits + 4} name="boom" volume={0.5} />
+    <Sfx at={c.hits + 6} name="splash" volume={0.48} />
+    <Sfx at={c.flips} name="creak" volume={0.38} />
+    <Sfx at={c.over} name="splash" volume={0.34} />
+    <Sfx at={c.sinks} name="bubbles" volume={0.34} />
     <Sfx at={c.m30} name="hum" volume={0.36} />
     <Sfx at={c.seabed + 4} name="thud" volume={0.7} />
     <Sfx at={c.seabed + 5} name="clang" volume={0.34} />
-    <Sfx at={c.p12} name="ping" volume={0.42} />
+    <Sfx at={c.p12} name="ping" volume={0.24} />
     {[0, 2, 4, 6, 8, 10].map((i) => (
       <Sfx key={i} at={Math.round(c.p11 + i * 1.7)} name="tick" volume={0.36} />
     ))}
@@ -99,12 +99,12 @@ export const Sound: React.FC = () => (
     <Sfx at={c.swept} name="whoosh" volume={0.42} />
     <Sfx at={c.cabin + 4} name="bubbles" volume={0.42} />
     <Sfx at={c.lastBubble - 8} name="swell" volume={0.36} />
-    <Sfx at={c.lastBubble + 4} name="ping" volume={0.36} />
+    <Sfx at={c.lastBubble + 4} name="ping" volume={0.24} />
     <Sfx at={c.pitch + 5} name="tick" volume={0.45} />
     <Sfx at={c.black - 1} name="shutter" volume={0.45} />
     <Sfx at={c.crayfish - 2} name="glitch" volume={0.36} />
     <Sfx at={c.crayfish + 6} name="scratch" volume={0.32} />
-    <Sfx at={c.crayfish + 24} name="scratch" volume={0.26} />
+    <Sfx at={c.crayfish + 24} name="scratch" volume={0.16} />
     <Sfx at={c.coke} name="ding" volume={0.34} />
     {/* maths */}
     {[0, 2, 4, 6, 8].map((i) => (
@@ -115,14 +115,14 @@ export const Sound: React.FC = () => (
     <Sfx at={c.soDead} name="hum" volume={0.4} />
     <Sfx at={c.h14 + 4} name="stamp" volume={0.5} />
     {/* the sea */}
-    <Sfx at={c.butOcean} name="rumble" volume={0.4} />
-    <Sfx at={c.keeping - 8} name="swell" volume={0.44} />
+    <Sfx at={c.butOcean} name="rumble" volume={0.18} />
+    <Sfx at={c.keeping - 8} name="swell" volume={0.3} />
     <Sfx at={c.alive} name="chime" volume={0.36} />
     <Sfx at={c.d30} name="whoosh" volume={0.36} />
     <Sfx at={c.squeezes} name="creak" volume={0.44} />
     <Sfx at={c.into + 2} name="stamp" volume={0.42} />
-    <Sfx at={c.turns + 8} name="dialup" volume={0.18} />
-    <Sfx at={c.h58 + 3} name="ding" volume={0.46} />
+    <Sfx at={c.turns + 8} name="dialup" volume={0.09} />
+    <Sfx at={c.h58 + 9} name="ding" volume={0.2} />
     <Sfx at={c.poison} name="hum" volume={0.34} />
     <Sfx at={c.breath} name="whoosh" volume={0.26} />
     <Sfx at={c.soaks} name="bubbles" volume={0.4} />
@@ -131,29 +131,29 @@ export const Sound: React.FC = () => (
     {[0, 9, 18].map((d, i) => (
       <Sfx key={`h${d}`} at={c.hammering + d} name="clang" volume={0.6 - i * 0.08} />
     ))}
-    <Sfx at={c.first} name="bubbles" volume={0.42} />
-    <Sfx at={c.past} name="whoosh" volume={0.34} />
+    <Sfx at={c.first} name="bubbles" volume={0.3} />
+    <Sfx at={c.past} name="whoosh" volume={0.26} />
     <Sfx at={c.second} name="riser" volume={0.3} />
     <Sfx at={c.reaches + 6} name="splash" volume={0.32} />
     <Sfx at={c.thinks - 2} name="glitch" volume={0.32} />
     <Sfx at={c.corpse - 4} name="beep" volume={0.28} />
-    <Sfx at={SQ} name="impact" volume={0.72} />
-    <Sfx at={SQ + 1} name="bubbles" volume={0.44} />
+    <Sfx at={SQ} name="impact" volume={0.62} />
+    <Sfx at={SQ + 1} name="bubbles" volume={0.34} />
     <Sfx at={c.back} name="chime" volume={0.4} />
     {/* twist */}
     <Sfx at={c.up1 - 6} name="stamp" volume={0.52} />
     <Sfx at={c.after60} name="hum" volume={0.36} />
-    <Sfx at={c.nitrogen} name="ping" volume={0.36} />
+    <Sfx at={c.nitrogen} name="ping" volume={0.13} />
     <Sfx at={c.swim} name="whoosh" volume={0.36} />
-    <Sfx at={c.fizzes - 2} name="pop" volume={0.6} />
-    <Sfx at={c.fizzes} name="bubbles" volume={0.6} />
-    <Sfx at={c.soLock} name="clang" volume={0.44} />
+    <Sfx at={c.fizzes - 2} name="pop" volume={0.4} />
+    <Sfx at={c.fizzes} name="bubbles" volume={0.42} />
+    <Sfx at={c.soLock} name="clang" volume={0.34} />
     <Sfx at={c.days - 4} name="tick" volume={0.42} />
     <Sfx at={c.swore} name="swell" volume={0.36} />
     <Sfx at={c.sea} name="pop" volume={0.34} />
     <Sfx at={c.years2} name="whoosh" volume={0.36} />
-    <Sfx at={c.became - 8} name="clang" volume={0.42} />
-    <Sfx at={c.became - 2} name="splash" volume={0.62} />
+    <Sfx at={c.became - 8} name="clang" volume={0.3} />
+    <Sfx at={c.became - 2} name="splash" volume={0.5} />
   </>
 );
 

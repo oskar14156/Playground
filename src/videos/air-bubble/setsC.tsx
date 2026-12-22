@@ -14,7 +14,8 @@ import { fade, HelmetCam, Pin, Tag } from "./hud";
 import { Beam, Bubbles, C, Caustics, Glow, Motes, SeaCanvas, Spot } from "./kit";
 import { CALM, Cook, DiveHelmet, Diver } from "./people";
 import { hit, jolt, Set, T, WRECK_R } from "./setsA";
-import { Chamber, ChefHat, Deck, Hut, Palm, SeaSign } from "./topside";
+import { Chamber, chefClothes, diveFeet, Roadside, Deck, Hut, Palm, SeaSign } from "./topside";
+const FINS = diveFeet(true);
 import { Tug } from "./tug";
 import { Shafts, Spray, StormSea, StormSky } from "./world";
 
@@ -66,7 +67,7 @@ export const SetMiss: Set = ({ f }) => {
   const L: V3 = [x + 0.5, 0.7, -1.83];
   return (
     <CabinScene cam={cam} t={t} lamp={0.05} rest={1.35} pool={0.2} crates={false} floaters={false} cook={{ p: [0, WATER - 0.5, 0.0], ry: Math.PI + keys(f, [[c.first, 0.55], [c.second, -0.55]]), aim: { head: [0, 1, 0.15] } }}>
-      <Diver clip="Swim_Fwd_Loop" t={t} p={[x, -0.5, -1.86]} ry={Math.PI / 2} />
+      <Diver clip="Swim_Fwd_Loop" t={t} p={[x, -0.5, -1.86]} ry={Math.PI / 2} attach={FINS} />
       <Spot p={L} to={[x + 3, 0.7, -1.7]} i={40} angle={0.7} pen={0.9} />
       <pointLight position={[x + 0.1, 1.15, -1.5]} intensity={2.6} color="#bff2ff" distance={2.6} />
       <pointLight position={[x + 0.7, 1.0, -1.75]} intensity={3.2} color={C.lamp} distance={3.2} />
@@ -106,6 +107,7 @@ export const SetReach: Set = ({ f }) => {
       <Diver clip="Swim_Fwd_Loop" t={t} p={[x, -0.6, 0.62]} ry={Math.PI / 2} />
       <Spot p={L} to={[0.6, 0.8, 0.6]} i={14} angle={0.6} pen={0.9} shadow />
       <pointLight position={[x + 0.8, 0.95, 0.95]} intensity={1.5} color={C.lamp} distance={2.6} />
+      <pointLight position={[-0.75, 1.75, 1.5]} intensity={2.6} color="#8fd6e6" distance={4} />
       <Beam p={L} to={[1.5, 0.9, 0.6]} len={2.2} r={0.55} o={0.4} t={t} />
       <Bubbles p={[x + 0.2, 0.8, 0.75]} born={t + 2} n={34} rate={22} spread={0.1} size={0.035} speed={0.6} life={1.0} top={WATER - 0.02} />
     </CabinScene>
@@ -152,7 +154,7 @@ export const SetUp: Set = ({ f }) => {
           <Glow position={[-3, -1, 0]} size={26} color="#eafffb" opacity={0.45} fog={false} />
         </group>
         <Shafts p={[-2, 18, -6]} t={t} o={0.7} w={50} h={34} color="#a5fff2" />
-        <Diver clip="Swim_Idle_Loop" t={t + 0.4} p={[-0.05, 9.2, 5.4]} ry={0.35} />
+        <Diver clip="Swim_Idle_Loop" t={t + 0.4} p={[-0.05, 9.2, 5.4]} ry={0.35} attach={FINS} />
         <Cook clip="Swim_Idle_Loop" t={t + 1.4} p={[1.25, 9.2, 5.4]} ry={-0.25} attach={[{ bone: "Head", node: <DiveHelmet p={[0, 0.095, 0.02]} s={1.06} lamp={0.6} glass={0.15} /> }]} aim={{ head: [0, 1, -0.35] }} />
         <Umbilical pts={[[-0.13, 10.7, 5.1], [-1.2, 12.5, 4], [-2.2, 17, 1], [-2.6, 24, 0], [-2.7, 31, 0]]} r={0.03} />
         <Bubbles p={[0.1, 11.2, 5.4]} born={t + 3} n={44} rate={20} spread={0.3} size={0.14} speed={4} life={2.2} />
@@ -194,14 +196,15 @@ export const SetChamber: Set = ({ f }) => {
 };
 
 // ───────────────────────── never again ─────────────────────────
-const LAND = { top: "#d8743a", pants: "#2f3e52", shoes: "#3a2a20", sleeves: 0.42, skin: "#8b7a72", neckY: 1.5 };
+const LAND = { top: "#f1efe8", pants: "#34465c", shoes: "#3a2a20", sleeves: 0.42, skin: "#8b7a72", neckY: 1.5 };
 export const SetLand: Set = ({ f }) => {
   const t = T(f - c.swore);
   const sand = usePbr("coast_sand_rocks_02", [16, 16]);
   const z = -3.2 + 1.25 * t;
-  const grass = useMemo(() => "#6f8a3c", []);
+  const grass = "#6f8a3c";
+  const clothes = useMemo(() => chefClothes(), []);
   return (
-    <SeaCanvas cam={{ pos: [0.7, 1.5, 4.9 + 0.35 * t], look: [-0.05, 1.62, -1], fov: 44 }} bg="#a9cfe0" fogColor="#c3dfe8" fog={0.009} env={0.55} ao={1.7} aoR={0.5} bloom={0.55} far={700} vignette={0.3}>
+    <SeaCanvas cam={{ pos: [0.62, 1.32, 4.15 + 0.3 * t], look: [-0.03, 1.56, -1], fov: 43 }} bg="#a9cfe0" fogColor="#c3dfe8" fog={0.009} env={0.55} ao={1.7} aoR={0.5} bloom={0.55} far={700} vignette={0.3}>
       <StormSky t={t} flash={0} day={1} noon={1} />
       <hemisphereLight args={["#eaf5ff", "#8a6a3c", 0.95]} />
       <KeyLight p={[7, 11, 7]} target={[0, 0, -2]} intensity={3.4} color="#fff0cf" size={13} />
@@ -222,7 +225,8 @@ export const SetLand: Set = ({ f }) => {
       <Palm p={[-5.2, 0, -17]} h={8.2} lean={0.6} seed={3} t={t} />
       <Palm p={[3.0, 0, -22]} h={7.4} lean={0.9} seed={4} t={t} />
       <SeaSign p={[0.66, 0, -2.7]} ry={-0.05} />
-      <Cook mood={CALM} dry outfit={LAND} clip="Walk_Loop" t={t} inPlace p={[-0.5, 0, z]} ry={0.05} attach={[{ bone: "Head", node: <ChefHat /> }]} aim={{ head: [0, 1, 0.1] }} />
+      <Cook mood={CALM} dry outfit={LAND} clip="Walk_Loop" t={t} inPlace p={[-0.5, 0, z]} ry={0.05} attach={clothes} aim={{ head: [0, 1, 0.1] }} />
+      <Roadside />
     </SeaCanvas>
   );
 };
@@ -266,7 +270,7 @@ const DiveShot: React.FC<{ f: number; from: number }> = ({ f, from }) => {
         <planeGeometry args={[200, 200]} />
         <meshBasicMaterial color="#d8fff4" />
       </mesh>
-      <Diver mood={CALM} cook clip="Swim_Idle_Loop" t={a + 0.5} p={[0, y - 0.9, 0]} glass={0.14} />
+      <Diver mood={CALM} cook clip="Swim_Idle_Loop" t={a + 0.5} p={[0, y - 0.9, 0]} glass={0.14} attach={FINS} />
       <Bubbles p={[0, y + 0.1, 0]} born={a + 0.12} burst n={150} spread={0.85} size={0.12} speed={1.6} life={1.6} />
       <Bubbles p={[0, y - 0.6, 0.4]} born={a + 0.12} burst n={90} spread={0.6} size={0.07} speed={1.2} life={1.4} seed={9} />
       <Shafts p={[0, -1, -4]} w={16} h={14} t={a} o={0.6} color="#ffe9c0" />

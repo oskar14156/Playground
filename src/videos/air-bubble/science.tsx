@@ -76,25 +76,80 @@ export const XrayBody: React.FC = () => (
   />
 );
 const PATHS: V3[][] = [
-  [[0.015, 1.33, 0.03], [0.03, 1.44, 0.0], [0.045, 1.52, -0.01], [0.05, 1.64, 0.02], [0.04, 1.74, 0.04]],
-  [[-0.015, 1.33, 0.03], [-0.03, 1.44, 0.0], [-0.045, 1.52, -0.01], [-0.05, 1.64, 0.02], [-0.04, 1.74, 0.04]],
+  [[0.015, 1.33, 0.03], [0.03, 1.44, 0.0], [0.045, 1.52, -0.01], [0.05, 1.63, 0.02], [0.042, 1.7, 0.04]],
+  [[-0.015, 1.33, 0.03], [-0.03, 1.44, 0.0], [-0.045, 1.52, -0.01], [-0.05, 1.63, 0.02], [-0.042, 1.7, 0.04]],
   [[0.02, 1.33, 0.03], [0.015, 1.2, -0.01], [0.01, 1.04, 0.0], [0.09, 0.9, 0.02], [0.105, 0.7, 0.03], [0.105, 0.5, 0.01], [0.105, 0.28, -0.02], [0.105, 0.1, -0.02]],
   [[-0.02, 1.33, 0.03], [-0.015, 1.2, -0.01], [-0.01, 1.04, 0.0], [-0.09, 0.9, 0.02], [-0.105, 0.7, 0.03], [-0.105, 0.5, 0.01], [-0.105, 0.28, -0.02], [-0.105, 0.1, -0.02]],
   [[0.03, 1.4, 0.02], [0.13, 1.45, -0.01], [0.2, 1.4, -0.03], [0.255, 1.26, -0.03], [0.305, 1.14, -0.02], [0.345, 1.02, 0.0], [0.38, 0.9, 0.03], [0.395, 0.82, 0.04]],
   [[-0.03, 1.4, 0.02], [-0.13, 1.45, -0.01], [-0.2, 1.4, -0.03], [-0.255, 1.26, -0.03], [-0.305, 1.14, -0.02], [-0.345, 1.02, 0.0], [-0.38, 0.9, 0.03], [-0.395, 0.82, 0.04]],
 ];
+/** thinner side branches [points, start radius] so the net reads as blood vessels, not as pipes */
+const BRANCHES: [V3[], number][] = [1, -1].flatMap((k) => {
+  const m = (v: V3): V3 => [v[0] * k, v[1], v[2]];
+  const b = (r: number, ...v: V3[]): [V3[], number] => [v.map(m), r];
+  return [
+    // head
+    b(0.0055, [0.05, 1.64, 0.02], [0.06, 1.675, 0.02], [0.055, 1.71, 0.01], [0.035, 1.742, 0.0]),
+    b(0.005, [0.046, 1.67, 0.03], [0.03, 1.71, 0.055], [0.012, 1.738, 0.04]),
+    b(0.0045, [0.05, 1.62, 0.02], [0.05, 1.62, 0.06], [0.03, 1.64, 0.085]),
+    // chest and ribs
+    b(0.006, [0.03, 1.38, 0.03], [0.08, 1.37, 0.05], [0.125, 1.32, 0.05], [0.145, 1.25, 0.03]),
+    b(0.005, [0.015, 1.26, 0.0], [0.07, 1.27, 0.05], [0.12, 1.22, 0.05], [0.13, 1.16, 0.03]),
+    b(0.005, [0.013, 1.17, 0.0], [0.06, 1.18, 0.05], [0.1, 1.13, 0.05], [0.11, 1.07, 0.03]),
+    b(0.0045, [0.08, 1.37, 0.05], [0.1, 1.41, 0.05], [0.13, 1.42, 0.03]),
+    // arm and fingers
+    b(0.0055, [0.24, 1.3, -0.03], [0.225, 1.2, -0.02], [0.26, 1.1, -0.01], [0.315, 0.98, 0.01]),
+    ...[-0.022, -0.006, 0.01, 0.026].map((d) => b(0.0042, [0.393, 0.83, 0.038], [0.405 + d * 0.25, 0.77, 0.05 + d], [0.417 + d * 0.3, 0.7, 0.062 + d * 1.2])),
+    // leg and foot
+    b(0.0065, [0.098, 0.8, 0.025], [0.14, 0.7, 0.03], [0.145, 0.56, 0.01], [0.125, 0.44, 0.0]),
+    b(0.0055, [0.105, 0.5, 0.01], [0.08, 0.4, -0.03], [0.085, 0.28, -0.04], [0.095, 0.16, -0.04]),
+    b(0.006, [0.105, 0.1, -0.02], [0.112, 0.06, 0.03], [0.118, 0.035, 0.09]),
+  ];
+});
+const taper = (pts: V3[], r0: number, r1: number) => {
+  const cv = new THREE.CatmullRomCurve3(pts.map((v) => new THREE.Vector3(...v)));
+  const n = 48;
+  const m = 10;
+  const g = new THREE.TubeGeometry(cv, n, 1, m);
+  const a = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i <= n; i++) {
+    const c = cv.getPointAt(i / n);
+    const r = r0 + (r1 - r0) * (i / n);
+    for (let j = 0; j <= m; j++) {
+      const q = i * (m + 1) + j;
+      a.setXYZ(q, c.x + (a.getX(q) - c.x) * r, c.y + (a.getY(q) - c.y) * r, c.z + (a.getZ(q) - c.z) * r);
+    }
+  }
+  return g;
+};
+/** heart: pointed ventricles, two atria, aortic arch */
+const heartGeo = () => {
+  const g = new THREE.SphereGeometry(1, 48, 36);
+  const a = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < a.count; i++) {
+    const [x, y, z] = [a.getX(i), a.getY(i), a.getZ(i)];
+    const w = y < 0.2 ? 1 - 0.62 * Math.pow((0.2 - y) / 1.2, 1.5) : 1;
+    const groove = 1 - 0.1 * Math.exp(-(((x * 0.8 + y * 0.45) / 0.16) ** 2)) * (z > 0 ? 1 : 0);
+    a.setXYZ(i, x * w * groove, y * 1.18, z * w * 0.85 * groove);
+  }
+  g.computeVertexNormals();
+  return g;
+};
 /** Red vessels, a beating heart, and nitrogen dots filling the blood (`load` 0–1). */
 export const Vessels: React.FC<{ t: number; load: number; fizz?: number }> = ({ t, load, fizz = 0 }) => {
-  const { geos, curves, dots } = useMemo(() => {
-    const cs = PATHS.map((p) => new THREE.CatmullRomCurve3(p.map((v) => new THREE.Vector3(...v))));
+  const { geos, curves, dots, heart } = useMemo(() => {
+    const all = [...PATHS.map((p, i): [V3[], number, number] => [p, i < 2 ? 0.0085 : i < 4 ? 0.0125 : 0.0095, i < 2 ? 0.005 : 0.006]), ...BRANCHES.map(([p, r]): [V3[], number, number] => [p, r, 0.0016])];
+    const cs = all.map(([p]) => new THREE.CatmullRomCurve3(p.map((v) => new THREE.Vector3(...v))));
     const r = seeded(55);
     return {
       curves: cs,
-      geos: cs.map((c, i) => new THREE.TubeGeometry(c, 60, i < 2 ? 0.008 : i < 4 ? 0.011 : 0.008, 10)),
-      dots: Array.from({ length: 190 }, () => ({ c: Math.floor(r() * 6), u: r(), a: r() * 6.28, d: r(), v: 0.03 + 0.05 * r(), at: r(), s: r() })),
+      heart: heartGeo(),
+      geos: all.map(([p, a, b]) => taper(p, a, b)),
+      dots: Array.from({ length: 230 }, () => ({ c: r() < 0.68 ? Math.floor(r() * 6) : 6 + Math.floor(r() * BRANCHES.length), u: r(), a: r() * 6.28, d: r(), v: 0.03 + 0.05 * r(), at: r(), s: r() })),
     };
   }, []);
   const beat = 1 + 0.12 * Math.max(0, Math.sin(t * 8)) ** 3;
+  const flesh = <meshStandardMaterial color="#ff3b40" emissive="#c8141c" emissiveIntensity={0.85} roughness={0.32} />;
   return (
     <group>
       {geos.map((g, i) => (
@@ -102,10 +157,12 @@ export const Vessels: React.FC<{ t: number; load: number; fizz?: number }> = ({ 
           <meshStandardMaterial color="#d3202a" emissive="#c0141f" emissiveIntensity={1.1} roughness={0.4} />
         </mesh>
       ))}
-      <mesh position={[0.02, 1.33, 0.04]} scale={[0.045 * beat, 0.055 * beat, 0.042 * beat]} rotation={[0, 0, 0.35]}>
-        <sphereGeometry args={[1, 24, 18]} />
-        <meshStandardMaterial color="#ff3b40" emissive="#e11d25" emissiveIntensity={1.5} roughness={0.35} />
-      </mesh>
+      <group position={[0.022, 1.32, 0.05]} scale={beat} rotation={[0, 0, 0.42]}>
+        <mesh geometry={heart} scale={[0.048, 0.054, 0.046]}>{flesh}</mesh>
+        <mesh position={[-0.03, 0.045, 0.004]} scale={[0.028, 0.03, 0.026]}><sphereGeometry args={[1, 24, 18]} />{flesh}</mesh>
+        <mesh position={[0.026, 0.052, 0.0]} scale={[0.024, 0.024, 0.024]}><sphereGeometry args={[1, 24, 18]} />{flesh}</mesh>
+        <mesh position={[0.012, 0.062, 0.004]} rotation={[0, 0.3, -0.42]}><torusGeometry args={[0.024, 0.0095, 12, 28, Math.PI]} />{flesh}</mesh>
+      </group>
       {dots.map((d, i) => {
         if (d.at > load) return null;
         const u = (d.u + t * d.v) % 1;
