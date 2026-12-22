@@ -162,7 +162,7 @@ export const Sound: React.FC = () => (
 /** captions sit lower in two shots where the picture needs their place, and leave before the loop closes */
 const Subs: React.FC = () => {
   const f = useCurrentFrame();
-  const y = f >= c.swim - 2 && f < c.soLock - 2 ? 0.5 : (f >= c.d30 - 2 && f < c.turns - 2) || (f >= c.first - 4 && f < c.second - 2) ? 0.79 : 0.7;
+  const y = f >= c.swim - 2 && f < c.soLock - 2 ? 0.5 : (f >= c.d30 - 2 && f < c.turns - 2) || (f >= c.first - 2 && f < c.second - 2) ? 0.79 : 0.7;
   return (
     <Sequence durationInFrames={DURATION - 9} layout="none">
       <Captions

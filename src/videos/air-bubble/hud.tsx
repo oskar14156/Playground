@@ -8,16 +8,16 @@ const shadow = "0 2px 0 rgba(0,0,0,0.55), 0 0 22px rgba(0,0,0,0.65)";
 export const fade = (f: number, a: number, b = 1e9, n = 5) => ramp(f, a, a + n) * (1 - ramp(f, b - n, b));
 
 /** Small-caps line with a big value under it, top of the frame. */
-export const Tag: React.FC<{ f: number; from: number; to?: number; top?: string; big: string; sub?: string; y?: number; color?: string; size?: number; dim?: number }> = ({ f, from, to = 1e9, top, big, sub, y = 190, color = "#fff", size = 120, dim = 0 }) => {
+export const Tag: React.FC<{ f: number; from: number; to?: number; top?: string; big: string; sub?: string; y?: number; color?: string; size?: number; dim?: number; ink?: boolean }> = ({ f, from, to = 1e9, top, big, sub, y = 190, color = "#fff", size = 120, dim = 0, ink = false }) => {
   const o = fade(f, from, to);
   if (o <= 0) return null;
   const k = ramp(f, from, from + 9, easeOut);
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: y, textAlign: "center", opacity: o, transform: `translateY(${(1 - k) * 26}px)`, fontFamily: fonts.hud, textShadow: shadow }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: y, textAlign: "center", opacity: o, transform: `translateY(${(1 - k) * 26}px)`, fontFamily: fonts.hud, textShadow: ink ? "0 0 18px rgba(255,255,255,0.75)" : shadow }}>
       {dim > 0 ? <div style={{ position: "absolute", left: 90, right: 90, top: -60, height: 330, zIndex: -1, background: `radial-gradient(closest-side, rgba(20,0,4,${dim}), rgba(20,0,4,${dim * 0.75}) 55%, rgba(20,0,4,0))` }} /> : null}
-      {top ? <div style={{ fontSize: 46, fontWeight: 600, letterSpacing: 7, color: "#dff7f6", opacity: 0.92 }}>{top}</div> : null}
-      <div style={{ fontSize: size, fontWeight: 700, lineHeight: 1.02, letterSpacing: 1, color, fontVariantNumeric: "tabular-nums" }}>{big}</div>
-      {sub ? <div style={{ fontSize: 50, fontWeight: 600, letterSpacing: 2, color: "#dff7f6", opacity: 0.92 }}>{sub}</div> : null}
+      {top ? <div style={{ fontSize: 46, fontWeight: 600, letterSpacing: 7, color: ink ? "#17414f" : "#dff7f6", opacity: 0.92 }}>{top}</div> : null}
+      <div style={{ fontSize: size, fontWeight: 700, lineHeight: 1.02, letterSpacing: 1, color: ink ? "#0c2f3d" : color, fontVariantNumeric: "tabular-nums" }}>{big}</div>
+      {sub ? <div style={{ fontSize: 50, fontWeight: 600, letterSpacing: 2, color: ink ? "#17414f" : "#dff7f6", opacity: 0.92 }}>{sub}</div> : null}
     </div>
   );
 };

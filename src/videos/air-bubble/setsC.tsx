@@ -210,7 +210,7 @@ export const SetChamber: Set = ({ f }) => {
         <Cook mood={CALM} dry clip="Sitting_Idle_Loop" t={t + 1} p={[0.05, 0.32, -0.3]} />
         <StormSea t={t} rogue={{ z: -200, h: 0 }} flash={0} day={1} lift={-3.6} amp={0.5} />
       </SeaCanvas>
-      <Tag f={f} from={c.chamber - 2} top="PRESSURE CHAMBER" big={`DAY ${day}`} y={185} size={140} />
+      <Tag f={f} from={c.chamber - 2} top="PRESSURE CHAMBER" big={`DAY ${day}`} y={185} size={140} ink />
     </AbsoluteFill>
   );
 };
@@ -286,7 +286,7 @@ const DeckShot: Set = ({ f }) => {
         <Diver mood={CALM} cook helmet={false} clip="Idle_Loop" t={t + 0.3} p={[0, 0, 0]} aim={{ upperarm_l: arm(1).up, lowerarm_l: arm(1).lo, hand_l: [-0.12, 1, 0.05], upperarm_r: arm(-1).up, lowerarm_r: arm(-1).lo, hand_r: [0.12, 1, 0.05] }} grip={{ l: { k: 0.25, thumb: 0.2 }, r: { k: 0.25, thumb: 0.2 } }} />
         <DiveHelmet p={[0, y, 0.02]} s={1.06} lamp={lock} glass={0.14} />
       </SeaCanvas>
-      <Tag f={f} from={c.years2 - 1} big="2 YEARS LATER" y={195} size={118} color="#fff" />
+      <Tag f={f} from={c.years2 - 1} big="2 YEARS LATER" y={195} size={118} color="#fff" ink />
     </AbsoluteFill>
   );
 };
