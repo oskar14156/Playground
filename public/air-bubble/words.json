@@ -1,0 +1,1267 @@
+[
+ {
+  "word": "A",
+  "start": 0.02,
+  "end": 0.14
+ },
+ {
+  "word": "diver",
+  "start": 0.14,
+  "end": 0.42
+ },
+ {
+  "word": "is",
+  "start": 0.42,
+  "end": 0.6
+ },
+ {
+  "word": "searching",
+  "start": 0.72,
+  "end": 1.0
+ },
+ {
+  "word": "a",
+  "start": 1.0,
+  "end": 1.24
+ },
+ {
+  "word": "sunken",
+  "start": 1.24,
+  "end": 1.54
+ },
+ {
+  "word": "ship",
+  "start": 1.54,
+  "end": 1.76
+ },
+ {
+  "word": "for",
+  "start": 1.76,
+  "end": 2.0
+ },
+ {
+  "word": "bodies,",
+  "start": 2.0,
+  "end": 2.36
+ },
+ {
+  "word": "when",
+  "start": 2.54,
+  "end": 2.74
+ },
+ {
+  "word": "one",
+  "start": 2.74,
+  "end": 2.92
+ },
+ {
+  "word": "of",
+  "start": 2.92,
+  "end": 3.04
+ },
+ {
+  "word": "them",
+  "start": 3.04,
+  "end": 3.16
+ },
+ {
+  "word": "grabs",
+  "start": 3.16,
+  "end": 3.4
+ },
+ {
+  "word": "his",
+  "start": 3.4,
+  "end": 3.6
+ },
+ {
+  "word": "hand.",
+  "start": 3.6,
+  "end": 3.96
+ },
+ {
+  "word": "60",
+  "start": 4.46,
+  "end": 4.7
+ },
+ {
+  "word": "hours",
+  "start": 4.7,
+  "end": 4.9
+ },
+ {
+  "word": "earlier,",
+  "start": 4.9,
+  "end": 5.32
+ },
+ {
+  "word": "it's",
+  "start": 5.5,
+  "end": 5.62
+ },
+ {
+  "word": "4:30",
+  "start": 5.62,
+  "end": 6.3
+ },
+ {
+  "word": "in",
+  "start": 6.3,
+  "end": 6.5
+ },
+ {
+  "word": "the",
+  "start": 6.5,
+  "end": 6.58
+ },
+ {
+  "word": "morning,",
+  "start": 6.58,
+  "end": 6.8
+ },
+ {
+  "word": "and",
+  "start": 7.08,
+  "end": 7.18
+ },
+ {
+  "word": "the",
+  "start": 7.18,
+  "end": 7.3
+ },
+ {
+  "word": "ship's",
+  "start": 7.3,
+  "end": 7.56
+ },
+ {
+  "word": "cook",
+  "start": 7.56,
+  "end": 7.64
+ },
+ {
+  "word": "is",
+  "start": 7.64,
+  "end": 7.78
+ },
+ {
+  "word": "on",
+  "start": 7.78,
+  "end": 7.9
+ },
+ {
+  "word": "the",
+  "start": 7.9,
+  "end": 7.98
+ },
+ {
+  "word": "toilet.",
+  "start": 7.98,
+  "end": 8.22
+ },
+ {
+  "word": "Then",
+  "start": 8.58,
+  "end": 8.8
+ },
+ {
+  "word": "a",
+  "start": 8.8,
+  "end": 8.98
+ },
+ {
+  "word": "huge",
+  "start": 8.98,
+  "end": 9.24
+ },
+ {
+  "word": "wave",
+  "start": 9.24,
+  "end": 9.48
+ },
+ {
+  "word": "hits,",
+  "start": 9.48,
+  "end": 9.74
+ },
+ {
+  "word": "and",
+  "start": 9.94,
+  "end": 10.02
+ },
+ {
+  "word": "the",
+  "start": 10.02,
+  "end": 10.1
+ },
+ {
+  "word": "whole",
+  "start": 10.1,
+  "end": 10.26
+ },
+ {
+  "word": "tugboat",
+  "start": 10.26,
+  "end": 10.6
+ },
+ {
+  "word": "flips",
+  "start": 10.6,
+  "end": 10.84
+ },
+ {
+  "word": "over.",
+  "start": 10.84,
+  "end": 11.12
+ },
+ {
+  "word": "It",
+  "start": 11.54,
+  "end": 11.62
+ },
+ {
+  "word": "sinks",
+  "start": 11.62,
+  "end": 11.76
+ },
+ {
+  "word": "30",
+  "start": 11.76,
+  "end": 12.06
+ },
+ {
+  "word": "meters,",
+  "start": 12.06,
+  "end": 12.32
+ },
+ {
+  "word": "and",
+  "start": 12.62,
+  "end": 12.67
+ },
+ {
+  "word": "lands",
+  "start": 12.64,
+  "end": 12.82
+ },
+ {
+  "word": "upside",
+  "start": 12.82,
+  "end": 13.12
+ },
+ {
+  "word": "down",
+  "start": 13.12,
+  "end": 13.44
+ },
+ {
+  "word": "on",
+  "start": 13.44,
+  "end": 13.6
+ },
+ {
+  "word": "the",
+  "start": 13.6,
+  "end": 13.68
+ },
+ {
+  "word": "seabed.",
+  "start": 13.68,
+  "end": 14.0
+ },
+ {
+  "word": "12",
+  "start": 14.38,
+  "end": 14.58
+ },
+ {
+  "word": "people",
+  "start": 14.58,
+  "end": 14.86
+ },
+ {
+  "word": "were",
+  "start": 14.86,
+  "end": 15.1
+ },
+ {
+  "word": "on",
+  "start": 15.1,
+  "end": 15.26
+ },
+ {
+  "word": "board.",
+  "start": 15.26,
+  "end": 15.46
+ },
+ {
+  "word": "11",
+  "start": 15.68,
+  "end": 15.98
+ },
+ {
+  "word": "of",
+  "start": 15.98,
+  "end": 16.18
+ },
+ {
+  "word": "them",
+  "start": 16.18,
+  "end": 16.28
+ },
+ {
+  "word": "die.",
+  "start": 16.28,
+  "end": 16.54
+ },
+ {
+  "word": "But",
+  "start": 17.041,
+  "end": 17.12
+ },
+ {
+  "word": "the",
+  "start": 17.12,
+  "end": 17.24
+ },
+ {
+  "word": "cook",
+  "start": 17.24,
+  "end": 17.38
+ },
+ {
+  "word": "gets",
+  "start": 17.38,
+  "end": 17.56
+ },
+ {
+  "word": "swept",
+  "start": 17.56,
+  "end": 17.68
+ },
+ {
+  "word": "into",
+  "start": 17.68,
+  "end": 17.94
+ },
+ {
+  "word": "a",
+  "start": 17.94,
+  "end": 18.1
+ },
+ {
+  "word": "tiny",
+  "start": 18.1,
+  "end": 18.28
+ },
+ {
+  "word": "cabin,",
+  "start": 18.28,
+  "end": 18.62
+ },
+ {
+  "word": "with",
+  "start": 18.84,
+  "end": 18.98
+ },
+ {
+  "word": "one",
+  "start": 18.98,
+  "end": 19.18
+ },
+ {
+  "word": "last",
+  "start": 19.18,
+  "end": 19.42
+ },
+ {
+  "word": "bubble",
+  "start": 19.42,
+  "end": 19.62
+ },
+ {
+  "word": "of",
+  "start": 19.62,
+  "end": 19.78
+ },
+ {
+  "word": "air.",
+  "start": 19.78,
+  "end": 19.98
+ },
+ {
+  "word": "It's",
+  "start": 20.44,
+  "end": 20.66
+ },
+ {
+  "word": "pitch",
+  "start": 20.66,
+  "end": 20.78
+ },
+ {
+  "word": "black.",
+  "start": 20.78,
+  "end": 21.04
+ },
+ {
+  "word": "Crayfish",
+  "start": 21.28,
+  "end": 21.6
+ },
+ {
+  "word": "nibble",
+  "start": 21.6,
+  "end": 21.86
+ },
+ {
+  "word": "on",
+  "start": 21.86,
+  "end": 21.98
+ },
+ {
+  "word": "his",
+  "start": 21.98,
+  "end": 22.12
+ },
+ {
+  "word": "skin.",
+  "start": 22.12,
+  "end": 22.42
+ },
+ {
+  "word": "And",
+  "start": 22.68,
+  "end": 22.92
+ },
+ {
+  "word": "all",
+  "start": 22.92,
+  "end": 23.1
+ },
+ {
+  "word": "he",
+  "start": 23.1,
+  "end": 23.26
+ },
+ {
+  "word": "has,",
+  "start": 23.26,
+  "end": 23.54
+ },
+ {
+  "word": "is",
+  "start": 23.66,
+  "end": 23.84
+ },
+ {
+  "word": "one",
+  "start": 23.84,
+  "end": 24.04
+ },
+ {
+  "word": "bottle",
+  "start": 24.04,
+  "end": 24.3
+ },
+ {
+  "word": "of",
+  "start": 24.3,
+  "end": 24.44
+ },
+ {
+  "word": "Coke.",
+  "start": 24.44,
+  "end": 24.62
+ },
+ {
+  "word": "A",
+  "start": 25.102,
+  "end": 25.2
+ },
+ {
+  "word": "person",
+  "start": 25.2,
+  "end": 25.36
+ },
+ {
+  "word": "needs",
+  "start": 25.36,
+  "end": 25.6
+ },
+ {
+  "word": "about",
+  "start": 25.6,
+  "end": 25.8
+ },
+ {
+  "word": "10",
+  "start": 25.8,
+  "end": 26.08
+ },
+ {
+  "word": "cubic",
+  "start": 26.08,
+  "end": 26.3
+ },
+ {
+  "word": "meters",
+  "start": 26.3,
+  "end": 26.6
+ },
+ {
+  "word": "of",
+  "start": 26.6,
+  "end": 26.82
+ },
+ {
+  "word": "air",
+  "start": 26.82,
+  "end": 26.96
+ },
+ {
+  "word": "a",
+  "start": 26.96,
+  "end": 27.08
+ },
+ {
+  "word": "day.",
+  "start": 27.08,
+  "end": 27.3
+ },
+ {
+  "word": "His",
+  "start": 27.724,
+  "end": 27.84
+ },
+ {
+  "word": "bubble",
+  "start": 27.84,
+  "end": 28.04
+ },
+ {
+  "word": "holds",
+  "start": 28.04,
+  "end": 28.36
+ },
+ {
+  "word": "maybe",
+  "start": 28.36,
+  "end": 28.56
+ },
+ {
+  "word": "6.",
+  "start": 28.56,
+  "end": 28.96
+ },
+ {
+  "word": "So",
+  "start": 29.344,
+  "end": 29.44
+ },
+ {
+  "word": "he",
+  "start": 29.44,
+  "end": 29.56
+ },
+ {
+  "word": "should",
+  "start": 29.56,
+  "end": 29.7
+ },
+ {
+  "word": "be",
+  "start": 29.7,
+  "end": 29.84
+ },
+ {
+  "word": "dead",
+  "start": 29.84,
+  "end": 30.08
+ },
+ {
+  "word": "in",
+  "start": 30.08,
+  "end": 30.28
+ },
+ {
+  "word": "14",
+  "start": 30.28,
+  "end": 30.56
+ },
+ {
+  "word": "hours.",
+  "start": 30.56,
+  "end": 30.88
+ },
+ {
+  "word": "But",
+  "start": 31.46,
+  "end": 31.68
+ },
+ {
+  "word": "the",
+  "start": 31.68,
+  "end": 31.76
+ },
+ {
+  "word": "ocean",
+  "start": 31.76,
+  "end": 31.98
+ },
+ {
+  "word": "that's",
+  "start": 31.98,
+  "end": 32.18
+ },
+ {
+  "word": "trying",
+  "start": 32.18,
+  "end": 32.32
+ },
+ {
+  "word": "to",
+  "start": 32.32,
+  "end": 32.44
+ },
+ {
+  "word": "kill",
+  "start": 32.44,
+  "end": 32.62
+ },
+ {
+  "word": "him,",
+  "start": 32.62,
+  "end": 32.8
+ },
+ {
+  "word": "is",
+  "start": 32.92,
+  "end": 33.02
+ },
+ {
+  "word": "also",
+  "start": 33.02,
+  "end": 33.26
+ },
+ {
+  "word": "keeping",
+  "start": 33.26,
+  "end": 33.46
+ },
+ {
+  "word": "him",
+  "start": 33.46,
+  "end": 33.66
+ },
+ {
+  "word": "alive.",
+  "start": 33.66,
+  "end": 33.94
+ },
+ {
+  "word": "30",
+  "start": 34.46,
+  "end": 34.66
+ },
+ {
+  "word": "meters",
+  "start": 34.66,
+  "end": 34.82
+ },
+ {
+  "word": "down,",
+  "start": 34.82,
+  "end": 35.18
+ },
+ {
+  "word": "the",
+  "start": 35.4,
+  "end": 35.45
+ },
+ {
+  "word": "pressure",
+  "start": 35.44,
+  "end": 35.62
+ },
+ {
+  "word": "squeezes",
+  "start": 35.62,
+  "end": 36.02
+ },
+ {
+  "word": "4",
+  "start": 36.02,
+  "end": 36.22
+ },
+ {
+  "word": "times",
+  "start": 36.22,
+  "end": 36.44
+ },
+ {
+  "word": "more",
+  "start": 36.44,
+  "end": 36.66
+ },
+ {
+  "word": "air",
+  "start": 36.66,
+  "end": 36.9
+ },
+ {
+  "word": "into",
+  "start": 36.9,
+  "end": 37.06
+ },
+ {
+  "word": "the",
+  "start": 37.06,
+  "end": 37.16
+ },
+ {
+  "word": "bubble.",
+  "start": 37.16,
+  "end": 37.36
+ },
+ {
+  "word": "That",
+  "start": 37.78,
+  "end": 37.96
+ },
+ {
+  "word": "turns",
+  "start": 37.96,
+  "end": 38.18
+ },
+ {
+  "word": "14",
+  "start": 38.18,
+  "end": 38.52
+ },
+ {
+  "word": "hours",
+  "start": 38.52,
+  "end": 38.84
+ },
+ {
+  "word": "into",
+  "start": 38.84,
+  "end": 39.12
+ },
+ {
+  "word": "58.",
+  "start": 39.12,
+  "end": 39.38
+ },
+ {
+  "word": "And",
+  "start": 40.127,
+  "end": 40.24
+ },
+ {
+  "word": "the",
+  "start": 40.24,
+  "end": 40.34
+ },
+ {
+  "word": "poison",
+  "start": 40.34,
+  "end": 40.56
+ },
+ {
+  "word": "in",
+  "start": 40.56,
+  "end": 40.72
+ },
+ {
+  "word": "his",
+  "start": 40.72,
+  "end": 40.84
+ },
+ {
+  "word": "own",
+  "start": 40.84,
+  "end": 41.04
+ },
+ {
+  "word": "breath?",
+  "start": 41.04,
+  "end": 41.28
+ },
+ {
+  "word": "The",
+  "start": 41.66,
+  "end": 41.72
+ },
+ {
+  "word": "seawater",
+  "start": 41.72,
+  "end": 42.08
+ },
+ {
+  "word": "slowly",
+  "start": 42.08,
+  "end": 42.4
+ },
+ {
+  "word": "soaks",
+  "start": 42.4,
+  "end": 42.7
+ },
+ {
+  "word": "it",
+  "start": 42.7,
+  "end": 42.82
+ },
+ {
+  "word": "up.",
+  "start": 42.82,
+  "end": 42.96
+ },
+ {
+  "word": "Then,",
+  "start": 43.36,
+  "end": 43.56
+ },
+ {
+  "word": "on",
+  "start": 43.7,
+  "end": 43.82
+ },
+ {
+  "word": "day",
+  "start": 43.82,
+  "end": 43.94
+ },
+ {
+  "word": "3,",
+  "start": 43.94,
+  "end": 44.54
+ },
+ {
+  "word": "he",
+  "start": 44.54,
+  "end": 44.62
+ },
+ {
+  "word": "hears",
+  "start": 44.62,
+  "end": 44.76
+ },
+ {
+  "word": "hammering.",
+  "start": 44.76,
+  "end": 45.22
+ },
+ {
+  "word": "The",
+  "start": 45.54,
+  "end": 45.62
+ },
+ {
+  "word": "first",
+  "start": 45.62,
+  "end": 45.76
+ },
+ {
+  "word": "diver",
+  "start": 45.76,
+  "end": 45.98
+ },
+ {
+  "word": "swims",
+  "start": 45.98,
+  "end": 46.2
+ },
+ {
+  "word": "right",
+  "start": 46.2,
+  "end": 46.42
+ },
+ {
+  "word": "past",
+  "start": 46.42,
+  "end": 46.66
+ },
+ {
+  "word": "him.",
+  "start": 46.66,
+  "end": 46.88
+ },
+ {
+  "word": "So",
+  "start": 47.14,
+  "end": 47.32
+ },
+ {
+  "word": "when",
+  "start": 47.32,
+  "end": 47.42
+ },
+ {
+  "word": "the",
+  "start": 47.42,
+  "end": 47.5
+ },
+ {
+  "word": "second",
+  "start": 47.5,
+  "end": 47.66
+ },
+ {
+  "word": "one",
+  "start": 47.66,
+  "end": 47.82
+ },
+ {
+  "word": "comes,",
+  "start": 47.82,
+  "end": 48.1
+ },
+ {
+  "word": "he",
+  "start": 48.28,
+  "end": 48.38
+ },
+ {
+  "word": "reaches",
+  "start": 48.38,
+  "end": 48.6
+ },
+ {
+  "word": "out",
+  "start": 48.6,
+  "end": 48.8
+ },
+ {
+  "word": "into",
+  "start": 48.8,
+  "end": 49.04
+ },
+ {
+  "word": "the",
+  "start": 49.04,
+  "end": 49.18
+ },
+ {
+  "word": "dark.",
+  "start": 49.18,
+  "end": 49.42
+ },
+ {
+  "word": "The",
+  "start": 49.864,
+  "end": 49.92
+ },
+ {
+  "word": "diver",
+  "start": 49.92,
+  "end": 50.12
+ },
+ {
+  "word": "thinks",
+  "start": 50.12,
+  "end": 50.36
+ },
+ {
+  "word": "it's",
+  "start": 50.36,
+  "end": 50.6
+ },
+ {
+  "word": "a",
+  "start": 50.6,
+  "end": 50.65
+ },
+ {
+  "word": "corpse.",
+  "start": 50.64,
+  "end": 50.94
+ },
+ {
+  "word": "Until",
+  "start": 51.18,
+  "end": 51.42
+ },
+ {
+  "word": "it",
+  "start": 51.42,
+  "end": 51.58
+ },
+ {
+  "word": "squeezes",
+  "start": 51.58,
+  "end": 51.88
+ },
+ {
+  "word": "back.",
+  "start": 51.88,
+  "end": 52.1
+ },
+ {
+  "word": "But",
+  "start": 52.64,
+  "end": 52.74
+ },
+ {
+  "word": "he",
+  "start": 52.74,
+  "end": 52.86
+ },
+ {
+  "word": "still",
+  "start": 52.86,
+  "end": 53.08
+ },
+ {
+  "word": "can't",
+  "start": 53.08,
+  "end": 53.38
+ },
+ {
+  "word": "go",
+  "start": 53.38,
+  "end": 53.46
+ },
+ {
+  "word": "up.",
+  "start": 53.46,
+  "end": 53.72
+ },
+ {
+  "word": "After",
+  "start": 54.126,
+  "end": 54.36
+ },
+ {
+  "word": "60",
+  "start": 54.36,
+  "end": 54.68
+ },
+ {
+  "word": "hours",
+  "start": 54.68,
+  "end": 54.96
+ },
+ {
+  "word": "down",
+  "start": 54.96,
+  "end": 55.2
+ },
+ {
+  "word": "here,",
+  "start": 55.2,
+  "end": 55.46
+ },
+ {
+  "word": "his",
+  "start": 55.64,
+  "end": 55.76
+ },
+ {
+  "word": "blood",
+  "start": 55.76,
+  "end": 55.98
+ },
+ {
+  "word": "is",
+  "start": 55.98,
+  "end": 56.16
+ },
+ {
+  "word": "full",
+  "start": 56.16,
+  "end": 56.4
+ },
+ {
+  "word": "of",
+  "start": 56.4,
+  "end": 56.54
+ },
+ {
+  "word": "nitrogen.",
+  "start": 56.54,
+  "end": 56.9
+ },
+ {
+  "word": "Swim",
+  "start": 57.512,
+  "end": 57.7
+ },
+ {
+  "word": "straight",
+  "start": 57.7,
+  "end": 57.98
+ },
+ {
+  "word": "up,",
+  "start": 57.98,
+  "end": 58.22
+ },
+ {
+  "word": "and",
+  "start": 58.22,
+  "end": 58.44
+ },
+ {
+  "word": "it",
+  "start": 58.44,
+  "end": 58.54
+ },
+ {
+  "word": "fizzes,",
+  "start": 58.54,
+  "end": 59.04
+ },
+ {
+  "word": "like",
+  "start": 59.04,
+  "end": 59.2
+ },
+ {
+  "word": "that",
+  "start": 59.2,
+  "end": 59.34
+ },
+ {
+  "word": "bottle",
+  "start": 59.34,
+  "end": 59.58
+ },
+ {
+  "word": "of",
+  "start": 59.58,
+  "end": 59.72
+ },
+ {
+  "word": "Coke.",
+  "start": 59.72,
+  "end": 59.98
+ },
+ {
+  "word": "So",
+  "start": 60.422,
+  "end": 60.52
+ },
+ {
+  "word": "they",
+  "start": 60.52,
+  "end": 60.66
+ },
+ {
+  "word": "lock",
+  "start": 60.66,
+  "end": 60.86
+ },
+ {
+  "word": "him",
+  "start": 60.86,
+  "end": 61.0
+ },
+ {
+  "word": "in",
+  "start": 61.0,
+  "end": 61.08
+ },
+ {
+  "word": "a",
+  "start": 61.08,
+  "end": 61.14
+ },
+ {
+  "word": "pressure",
+  "start": 61.14,
+  "end": 61.32
+ },
+ {
+  "word": "chamber,",
+  "start": 61.32,
+  "end": 61.7
+ },
+ {
+  "word": "for",
+  "start": 61.7,
+  "end": 61.96
+ },
+ {
+  "word": "days.",
+  "start": 61.96,
+  "end": 62.22
+ },
+ {
+  "word": "He",
+  "start": 62.83,
+  "end": 62.88
+ },
+ {
+  "word": "swore",
+  "start": 62.88,
+  "end": 63.24
+ },
+ {
+  "word": "he",
+  "start": 63.24,
+  "end": 63.36
+ },
+ {
+  "word": "would",
+  "start": 63.36,
+  "end": 63.46
+ },
+ {
+  "word": "never",
+  "start": 63.46,
+  "end": 63.66
+ },
+ {
+  "word": "go",
+  "start": 63.66,
+  "end": 63.82
+ },
+ {
+  "word": "near",
+  "start": 63.82,
+  "end": 63.96
+ },
+ {
+  "word": "the",
+  "start": 63.96,
+  "end": 64.1
+ },
+ {
+  "word": "sea",
+  "start": 64.1,
+  "end": 64.28
+ },
+ {
+  "word": "again.",
+  "start": 64.28,
+  "end": 64.56
+ },
+ {
+  "word": "2",
+  "start": 65.06,
+  "end": 65.16
+ },
+ {
+  "word": "years",
+  "start": 65.16,
+  "end": 65.32
+ },
+ {
+  "word": "later,",
+  "start": 65.32,
+  "end": 65.62
+ },
+ {
+  "word": "he",
+  "start": 65.82,
+  "end": 65.9
+ },
+ {
+  "word": "became",
+  "start": 65.9,
+  "end": 66.52
+ }
+]
