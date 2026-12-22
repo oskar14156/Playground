@@ -1,0 +1,67 @@
+name: motionshorts pov film
+# Builds the Blender scenes and renders them with Cycles on CPU runners, then checks them. Manual only. Started by scripts/pg_pov.sh.
+on:
+  workflow_dispatch:
+    inputs:
+      slug: { description: "blender script", default: "under_the_bed" }
+      args: { description: "<shot,shot> <frames: all | 0,70> <parts> <pct> <samples>", default: "" }
+      ref: { description: "unused", default: "" }
+permissions:
+  contents: read
+jobs:
+  assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs: { m: "${{ steps.p.outputs.m }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - id: p
+        env: { ARGS: "${{ inputs.args }}" }
+        run: |
+          python3 - <<'P' >> "$GITHUB_OUTPUT"
+          import json, os
+          import re
+          shots, frames, parts, pct, smp, *fps = os.environ["ARGS"].split(); fps = int(fps[0]) if fps else 24   # frames=all: <parts> = frames per job
+          D = {k: float(v) for k, v in re.findall(r"(\w+)=([\d.]+)", re.search(r"^DUR = dict\((.*)\)$", open("blender/under_the_bed.py").read(), re.M).group(1))}
+          S = list(D) if shots == "film" else shots.split(","); c = {s: -(-(round(D[s] * fps) + 4) // int(parts)) if frames == "all" else int(parts) for s in S}
+          print("m=" + json.dumps([{"s": s, "p": p, "n": c[s]} for p in range(max(c.values())) for s in S if p < c[s]]))
+          P
+      - id: c
+        uses: actions/cache@v4
+        with: { path: "blender-app\nblender/assets/ph\nblender/assets/mpfb", key: "pov-${{ hashFiles('scripts/pov_assets.sh') }}", lookup-only: true }
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: bash scripts/pov_assets.sh
+  frames:
+    needs: assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy: { fail-fast: false, max-parallel: 20, matrix: { m: "${{ fromJSON(needs.assets.outputs.m) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/cache/restore@v4
+        with: { path: "blender-app\nblender/assets/ph\nblender/assets/mpfb", key: "pov-${{ hashFiles('scripts/pov_assets.sh') }}", fail-on-cache-miss: true }
+      - env: { ARGS: "${{ inputs.args }}", S: "${{ matrix.m.s }}", P: "${{ matrix.m.p }}", N: "${{ matrix.m.n }}", F: "${{ inputs.slug }}" }
+        shell: bash
+        run: |
+          sudo apt-get update -qq >/dev/null; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 >/dev/null
+          set -- $ARGS; export FPS=${6:-24}; export BLENDER_USER_RESOURCES=$PWD/blender/assets/mpfb/user
+          blender-app/blender -b --python-exit-code 7 -P "blender/$F.py" -- "$S" "out/$S" "$4" "$5" "$2:$P/$N" > log.txt 2>&1 || { tail -40 log.txt; exit 1; }
+          grep -E "^FRAME|^MAN|^FIST|Error" log.txt || true
+      - uses: actions/upload-artifact@v4
+        with: { name: "f-${{ matrix.m.s }}-${{ matrix.m.p }}", path: "out/", retention-days: 5, compression-level: 0, if-no-files-found: ignore }
+  check:
+    needs: frames
+    if: always() && needs.frames.result != 'skipped' && needs.frames.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "f-*", path: "out", merge-multiple: true }
+      - run: sudo apt-get update -qq >/dev/null; sudo apt-get install -y -qq ffmpeg fonts-montserrat python3-numpy >/dev/null; set -- $ARGS; export FPS=${6:-24}; if [ "$1" = film ]; then python3 scripts/pov_film.py out result "$FPS"; else bash scripts/pov_check.sh out result; fi
+        env: { ARGS: "${{ inputs.args }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: result, path: "result/", retention-days: 7 }
