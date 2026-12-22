@@ -58,6 +58,22 @@ export const DiveHelmet: React.FC<{ p?: V3; rot?: V3; s?: number; lamp?: number;
     g.computeVertexNormals();
     return g;
   }, []);
+  const hose = useMemo(() => {
+    const path = new THREE.CatmullRomCurve3([[0.036, -0.128, 0.142], [0.082, -0.142, 0.138], [0.13, -0.13, 0.1], [0.166, -0.104, 0.04], [0.176, -0.082, -0.03]].map((v) => new THREE.Vector3(...(v as V3))));
+    const n = 132, m = 16;
+    const g = new THREE.TubeGeometry(path, n, 0.0175, m, false);
+    const a = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i <= n; i++) {
+      const c0 = path.getPointAt(i / n);
+      const q = 1 + 0.13 * Math.sin((i / n) * Math.PI * 2 * 17);
+      for (let j = 0; j <= m; j++) {
+        const v = i * (m + 1) + j;
+        a.setXYZ(v, c0.x + (a.getX(v) - c0.x) * q, c0.y + (a.getY(v) - c0.y) * q, c0.z + (a.getZ(v) - c0.z) * q);
+      }
+    }
+    g.computeVertexNormals();
+    return g;
+  }, []);
   const steelM = { color: "#c3cace", metal: 0.95, rough: 0.24 };
   return (
     <group position={p} rotation={rot} scale={s}>
@@ -84,16 +100,26 @@ export const DiveHelmet: React.FC<{ p?: V3; rot?: V3; s?: number; lamp?: number;
           <meshPhysicalMaterial color="#0c2228" roughness={0.04} clearcoat={1} clearcoatRoughness={0.02} transparent opacity={glass} depthWrite={false} />
         </mesh>
       </group>
-      {/* nose-block knob and regulator */}
-      <Cyl p={[0, -0.072, 0.158]} r={0.016} h={0.05} rot={[Math.PI / 2, 0, 0]} color="#22262a" rough={0.5} />
-      <Cyl p={[0, -0.118, 0.142]} r={0.052} h={0.052} rot={[Math.PI / 2 - 0.25, 0, 0]} {...steelM} />
-      <Cyl p={[0, -0.112, 0.17]} r={0.044} h={0.014} rot={[Math.PI / 2 - 0.25, 0, 0]} color="#15181b" rough={0.45} />
+      {/* regulator: steel body, slotted cover, purge button */}
+      <group position={[0, -0.12, 0.146]} rotation={[0.25, 0, 0]}>
+        <Cyl p={[0, 0, 0]} r={0.047} h={0.05} rot={[Math.PI / 2, 0, 0]} {...steelM} />
+        <mesh position={[0, 0, 0.025]}>
+          <torusGeometry args={[0.043, 0.0055, 12, 40]} />
+          <meshStandardMaterial color="#dfe5e8" metalness={0.95} roughness={0.2} />
+        </mesh>
+        <Cyl p={[0, 0, 0.026]} r={0.039} h={0.006} rot={[Math.PI / 2, 0, 0]} color="#8d979c" metal={0.9} rough={0.35} />
+        {Array.from({ length: 12 }, (_, i) => (
+          <group key={i} rotation={[0, 0, (i / 12) * Math.PI * 2]}>
+            <RB p={[0, 0.027, 0.0288]} s={[0.0052, 0.015, 0.002]} r={0.0009} color="#14181b" rough={0.8} />
+          </group>
+        ))}
+        <Cyl p={[0, 0, 0.032]} r={0.0135} h={0.01} rot={[Math.PI / 2, 0, 0]} color="#c22b22" rough={0.4} />
+      </group>
       {[-1, 1].map((k) => (
         <group key={k}>
-          {/* exhaust whiskers */}
-          <mesh position={[k * 0.062, -0.145, 0.118]} rotation={[0.4, k * 0.8, k * 0.35]}>
-            <capsuleGeometry args={[0.021, 0.075, 8, 16]} />
-            <meshStandardMaterial color="#17191c" roughness={0.6} />
+          {/* exhaust hoses: ribbed, from the regulator along the jaw to the back */}
+          <mesh geometry={hose} scale={[k, 1, 1]} castShadow>
+            <meshStandardMaterial color="#3a4146" roughness={0.55} side={THREE.DoubleSide} />
           </mesh>
           {/* lamps on brackets */}
           <group position={[k * 0.158, 0.122, 0.07]}>
@@ -121,7 +147,12 @@ export const DiveHelmet: React.FC<{ p?: V3; rot?: V3; s?: number; lamp?: number;
         <torusGeometry args={[0.112, 0.02, 14, 48]} />
         <meshStandardMaterial color={steelM.color} metalness={0.9} roughness={0.3} />
       </mesh>
-      <Cyl p={[0, -0.215, 0]} r={0.13} r2={0.106} h={0.08} color="#101316" rough={0.85} />
+      <mesh position={[0, -0.198, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.113, 0.012, 12, 48]} />
+        <meshStandardMaterial color="#22272b" metalness={0.5} roughness={0.45} />
+      </mesh>
+      <RB p={[0, -0.184, 0.128]} s={[0.05, 0.026, 0.02]} r={0.005} color="#e0a81e" metal={0.4} rough={0.4} />
+      <Cyl p={[0, -0.214, 0]} r={0.088} r2={0.108} h={0.05} color="#1b2125" rough={0.8} />
     </group>
   );
 };

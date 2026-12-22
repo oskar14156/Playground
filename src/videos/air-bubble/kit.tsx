@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { AbsoluteFill, useVideoConfig, cancelRender } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
+import { ShaderPass } from "postprocessing";
 import { Bloom, DepthOfField, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
@@ -50,6 +51,40 @@ export type SeaCanvasProps = {
   h?: number;
   children: React.ReactNode;
 };
+/** One invalid pixel (NaN) is spread by the bloom over the whole picture and makes it black. The software GPU on
+ *  Playground produces such pixels now and then: replace them by their valid neighbours before the bloom. */
+const Sanitize: React.FC = () => {
+  const pass = useMemo(
+    () =>
+      new ShaderPass(
+        new THREE.ShaderMaterial({
+          uniforms: { inputBuffer: { value: null } },
+          depthTest: false,
+          depthWrite: false,
+          toneMapped: false,
+          vertexShader: "varying vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 1.0, 1.0); }",
+          fragmentShader: `uniform highp sampler2D inputBuffer; varying vec2 vUv;
+            bool ok(vec4 c){ return !(any(isnan(c)) || any(isinf(c))) && all(lessThan(abs(c), vec4(60000.0))); }
+            void main(){
+              ivec2 p = ivec2(gl_FragCoord.xy), m = textureSize(inputBuffer, 0) - 1;
+              vec4 c = texelFetch(inputBuffer, p, 0);
+              if (!ok(c)) {
+                vec4 s = vec4(0.0); float n = 0.0;
+                for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+                  vec4 q = texelFetch(inputBuffer, clamp(p + ivec2(x, y), ivec2(0), m), 0);
+                  if (ok(q)) { s += q; n += 1.0; }
+                }
+                c = n > 0.0 ? s / n : vec4(0.0, 0.0, 0.0, 1.0);
+              }
+              gl_FragColor = c;
+            }`,
+        }),
+        "inputBuffer",
+      ),
+    [],
+  );
+  return <primitive object={pass} />;
+};
 /** A lost WebGL context leaves black frames without any error: stop the render instead, so it can be repeated. */
 const failOnContextLoss = (s: { gl: THREE.WebGLRenderer }) =>
   s.gl.domElement.addEventListener("webglcontextlost", () => {
@@ -60,6 +95,7 @@ export const SeaCanvas: React.FC<SeaCanvasProps> = ({ cam, bg = C.deep, fog = 0,
   const height = h ?? full;
   const fx: React.ReactElement[] = [];
   if (ao > 0) fx.push(<N8AO key="ao" aoRadius={aoR} intensity={ao} distanceFalloff={0.6} />);
+  fx.push(<Sanitize key="san" />);
   if (dof) fx.push(<DepthOfField key="dof" worldFocusDistance={dof.at} worldFocusRange={dof.range} bokehScale={dof.k} />);
   fx.push(<Bloom key="bl" luminanceThreshold={0.85} luminanceSmoothing={0.3} intensity={bloom} mipmapBlur />);
   fx.push(<ToneMapping key="tm" mode={ToneMappingMode.ACES_FILMIC} />);

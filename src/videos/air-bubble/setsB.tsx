@@ -262,8 +262,8 @@ export const SetFizz: Set = ({ f }) => {
           <Spray p={[0, 0.235, 0]} w={[0.015, 0.004, 0.015]} v={[0, 1.9, 0.1]} t={popK % 0.5} n={500} spread={0.5} size={0.005} life={0.62} color="#e9c9a4" o={0.9} g={6} />
         </SeaCanvas>
       </div>
-      <Tag f={f} from={c.swim} to={c.fizzes - 2} top="GOING UP" big={`${up} m`} sub={`${up === 30 ? 100 : Math.round(up * 3.28084)} ft`} y={190} size={120} />
-      <Tag f={f} from={c.fizzes} big="GAS BUBBLES" sub="block the blood" y={190} size={118} color="#fff" />
+      <Tag f={f} from={c.swim} to={c.fizzes - 2} top="GOING UP" big={`${up} m`} sub={`${up === 30 ? 100 : Math.round(up * 3.28084)} ft`} y={190} size={120} dim={0.6} />
+      <Tag f={f} from={c.fizzes} big="GAS BUBBLES" sub="block the blood" y={190} size={118} color="#fff" dim={0.75} />
     </AbsoluteFill>
   );
 };
