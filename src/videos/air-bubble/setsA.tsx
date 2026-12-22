@@ -23,7 +23,8 @@ export const T = (f: number) => f / 30;
 export const hit = (f: number, at: number, n = 10) => (f < at ? 0 : Math.max(0, 1 - (f - at) / n) ** 2);
 export const shake = (f: number, a: number): V3 => [a * Math.sin(f * 2.3), a * Math.sin(f * 3.1 + 1), 0];
 export const jolt = (cam: Cam, f: number, a: number): Cam => {
-  const s = shake(f, a);
+  // smooth shake (about 5 swings a second): random jumps on every frame look like flicker
+  const s = [a * (0.75 * Math.sin(f * 1.02) + 0.35 * Math.sin(f * 1.71 + 1.3)), a * (0.75 * Math.sin(f * 0.87 + 2.1) + 0.35 * Math.sin(f * 1.53 + 0.4))];
   return { ...cam, pos: [cam.pos[0] + s[0], cam.pos[1] + s[1], cam.pos[2]], look: [cam.look[0] - s[0], cam.look[1] - s[1], cam.look[2]] };
 };
 

@@ -61,16 +61,36 @@ export const SetHear: Set = ({ f }) => {
 };
 export const SetMiss: Set = ({ f }) => {
   const t = T(f - c.first) + 1;
-  const x = keys(f, [[c.first - 4, -1.5], [c.past - 6, -0.35], [c.past + 8, 0.25], [c.second + 2, 1.9]], (q) => q);
+  // he is out of the doorway for as short as possible: slow in the middle, quick at both ends
+  const x = keys(f, [[c.first - 4, -1.25], [c.first + 12, -0.42], [c.past + 2, 0.3], [c.second + 2, 1.7]], (q) => q);
   const k = ramp(f, c.first - 4, c.second + 2, (q) => q);
-  const cam: Cam = { pos: [0.12, 1.2, 2.95 - 0.25 * k], look: [0.0, 1.17, -0.6], fov: 44 };
-  const L: V3 = [x + 0.5, 0.7, -1.83];
+  const cam: Cam = { pos: [-0.06 + 0.04 * k, 1.16, 3.05 - 0.3 * k], look: [-0.1 + 0.05 * k, 0.98, -0.6], fov: 45 };
+  const L: V3 = [x + 0.5, 0.86, -1.83];
+  const wave = ramp(f, c.past - 14, c.past, easeInOut);
   return (
-    <CabinScene cam={cam} t={t} lamp={0.05} rest={1.35} pool={0.2} crates={false} floaters={false} cook={{ p: [0, WATER - 0.5, 0.0], ry: Math.PI + keys(f, [[c.first, 0.55], [c.second, -0.55]]), aim: { head: [0, 1, 0.15] } }}>
-      <Diver clip="Swim_Fwd_Loop" t={t} p={[x, -0.5, -1.86]} ry={Math.PI / 2} attach={FINS} />
+    <CabinScene
+      cam={cam}
+      t={t}
+      lamp={0.12}
+      rest={1.5}
+      pool={0.2}
+      raft={false}
+      crates={false}
+      floaters={false}
+      cook={{
+        clip: "Swim_Idle_Loop",
+        t: t * 1.2,
+        p: [-0.47 + 0.05 * k, WATER - 1.36 + 0.02 * Math.sin(t * 3), 0.0 - 0.15 * k],
+        ry: Math.PI + keys(f, [[c.first, 0.25], [c.second, -0.75]]),
+        aim: { head: [0, 1, 0.1], upperarm_r: [0.25 + 0.5 * wave, 0.1 - 0.35 * wave, -1], lowerarm_r: [0.3 + 0.4 * wave, 0.15 - 0.45 * wave, -1] },
+      }}
+    >
+      <Diver clip="Swim_Fwd_Loop" t={t} p={[x, -0.44, -1.86]} ry={Math.PI / 2} attach={FINS} />
       <Spot p={L} to={[x + 3, 0.7, -1.7]} i={40} angle={0.7} pen={0.9} />
-      <pointLight position={[x + 0.1, 1.15, -1.5]} intensity={2.6} color="#bff2ff" distance={2.6} />
+      <pointLight position={[x + 0.1, 1.2, -1.45]} intensity={2.8} color="#bff2ff" distance={2.6} />
       <pointLight position={[x + 0.7, 1.0, -1.75]} intensity={3.2} color={C.lamp} distance={3.2} />
+      <pointLight position={[-0.95, 1.75, 0.55]} intensity={1.5} color="#ffcf94" distance={2.2} />
+      <pointLight position={[-0.75, 0.75, 0.6]} intensity={0.7} color="#6fe0dc" distance={1.8} />
       <Beam p={L} to={[x + 3, 0.72, -1.8]} len={2.6} r={0.7} o={0.55} t={t} />
       <Bubbles p={[x, 1.0, -1.9]} born={t + 2} n={40} rate={22} spread={0.15} size={0.05} speed={0.8} life={1.4} top={ROOM.h} />
     </CabinScene>
@@ -169,7 +189,7 @@ export const SetUp: Set = ({ f }) => {
           <line x1={-64} y1={-64} x2={64} y2={64} stroke={C.danger} strokeWidth={24} />
         </g>
       </svg>
-      <Pin f={f} from={c.up1 - 4} at={{ x: b.x, y: b.y + 60 }} dx={120} dy={30} text="30 m" sub="100 ft up" size={72} />
+      <Pin f={f} from={c.up1 - 4} at={{ x: b.x, y: b.y + 60 }} dx={120} dy={30} text="30 m" sub="100 ft up" size={72} plate />
     </AbsoluteFill>
   );
 };

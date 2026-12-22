@@ -23,7 +23,7 @@ export const Tag: React.FC<{ f: number; from: number; to?: number; top?: string;
 };
 
 /** Label with a leader line, anchored at a screen point. */
-export const Pin: React.FC<{ f: number; from: number; to?: number; at: { x: number; y: number } | null; dx: number; dy: number; text: string; sub?: string; color?: string; size?: number }> = ({ f, from, to = 1e9, at, dx, dy, text, sub, color = "#fff", size = 58 }) => {
+export const Pin: React.FC<{ f: number; from: number; to?: number; at: { x: number; y: number } | null; dx: number; dy: number; text: string; sub?: string; color?: string; size?: number; plate?: boolean }> = ({ f, from, to = 1e9, at, dx, dy, text, sub, color = "#fff", size = 58, plate = false }) => {
   const o = fade(f, from, to);
   if (o <= 0 || !at) return null;
   const k = ramp(f, from, from + 8, easeOut);
@@ -37,7 +37,7 @@ export const Pin: React.FC<{ f: number; from: number; to?: number; at: { x: numb
         <line x1={at.x} y1={at.y} x2={ex} y2={ey} stroke="rgba(0,0,0,0.45)" strokeWidth={9} />
         <line x1={at.x} y1={at.y} x2={ex} y2={ey} stroke={color} strokeWidth={4} />
       </svg>
-      <div style={{ position: "absolute", top: ey - size * 0.62, ...(right ? { left: ex + 14 } : { right: 1080 - ex + 14 }), fontFamily: fonts.hud, textAlign: right ? "left" : "right", textShadow: shadow, whiteSpace: "nowrap" }}>
+      <div style={{ position: "absolute", top: ey - size * 0.62, ...(right ? { left: ex + 14 } : { right: 1080 - ex + 14 }), fontFamily: fonts.hud, textAlign: right ? "left" : "right", textShadow: shadow, whiteSpace: "nowrap", ...(plate ? { background: "rgba(3,34,44,0.78)", borderRadius: 14, padding: "10px 20px 12px", marginTop: -10 } : {}) }}>
         <div style={{ fontSize: size, fontWeight: 700, color, lineHeight: 1.05 }}>{text}</div>
         {sub ? <div style={{ fontSize: size * 0.66, fontWeight: 600, color: "#e8fbfa", lineHeight: 1.05 }}>{sub}</div> : null}
       </div>
