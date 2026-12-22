@@ -1,5 +1,7 @@
-import React from "react";
-import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
+import React, { Suspense, useLayoutEffect } from "react";
+import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, delayRender, continueRender } from "remotion";
+import { usePbr } from "../../lib/three/pbr";
+import { useGltf } from "../../lib/three/gltf";
 import { FilmLook } from "../../lib/Backdrop";
 import { Captions } from "../../lib/Captions";
 import { LoopBridge } from "../../lib/Loop";
@@ -174,7 +176,31 @@ const Subs: React.FC = () => {
   );
 };
 
+/** While a texture or model is still loading React shows nothing: hold the frame until the picture is there. */
+const Hold: React.FC = () => {
+  useLayoutEffect(() => {
+    const h = delayRender("loading textures and models", { timeoutInMilliseconds: 200000 });
+    return () => continueRender(h);
+  }, []);
+  return null;
+};
+/** Everything the shots load, requested at the very first frame instead of at the cut. */
+const Assets: React.FC = () => {
+  usePbr("coast_sand_rocks_02");
+  usePbr("brown_mud_rocks_01");
+  useGltf("man_b.glb");
+  useGltf("man_c.glb");
+  useGltf("ual/ual1_ue.glb");
+  useGltf("ual/ual2.glb");
+  return null;
+};
 export const AirBubble: React.FC = () => (
+  <Suspense fallback={<Hold />}>
+    <Assets />
+    <Reel />
+  </Suspense>
+);
+const Reel: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
     <World />
     <LoopBridge frames={13} opening={<World />} />
