@@ -29,6 +29,8 @@ import { SkyscraperLab, SKYSCRAPER_LAB_DURATION } from "./videos/_lab/Skyscraper
 import { VaultLab, VAULT_LAB_DURATION } from "./videos/_lab/VaultLab";
 import { CarrierLab, CARRIER_LAB_DURATION } from "./videos/_lab/CarrierLab";
 import { DamLab, DAM_LAB_DURATION } from "./videos/_lab/DamLab";
+import { AirBubble, DURATION as AIR_BUBBLE_DURATION } from "./videos/air-bubble/AirBubble";
+import { BubbleLab, BUBBLE_LAB_DURATION } from "./videos/_lab/BubbleLab";
 import { PocketLab, POCKET_LAB_DURATION } from "./videos/_lab/PocketLab";
 import { FursuitLab, FURSUIT_LAB_DURATION } from "./videos/_lab/FursuitLab";
 import { RocketLab, ROCKET_LAB_DURATION } from "./videos/_lab/RocketLab";
@@ -77,6 +79,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="titanic-blender" component={TitanicBlender} durationInFrames={TI_DURATION} defaultProps={{ plate: "tib/frames" }} {...VIDEO} />
     <Composition id="volcano-blender" component={VolcanoBlender} durationInFrames={VO_DURATION} defaultProps={{ plate: "vob/frames" }} {...VIDEO} />
     <Composition id="people-lab" component={PeopleLab} durationInFrames={PEOPLE_LAB_DURATION} {...VIDEO} />
+    <Composition id="air-bubble" component={AirBubble} durationInFrames={AIR_BUBBLE_DURATION} {...VIDEO} />
+      <Composition id="bubble-lab" component={BubbleLab} durationInFrames={BUBBLE_LAB_DURATION} {...VIDEO} />
     <Composition id="zombie-outbreak" component={ZombieOutbreak} durationInFrames={ZO_DURATION} {...VIDEO} />
     <Composition id="human-lab" component={HumanLab} durationInFrames={HUMAN_LAB_DURATION} {...VIDEO} />
     <Composition id="submarine" component={Submarine} durationInFrames={SU_DURATION} {...VIDEO} />

@@ -42,6 +42,12 @@ type ModelProps = {
   /** point bones along a direction in model space (+Z = facing, +Y = up), e.g. arms swept back for a "Naruto run":
    * { upperarm_l: [0.3, -0.5, -1], lowerarm_l: [0.3, -0.5, -1] } — applied in this order, after the clip */
   aim?: Record<string, [number, number, number]>;
+  /** one material for the whole body (x-ray, hologram); create it with useMemo */
+  material?: THREE.Material;
+  /** radians each bone is rolled about its own length, after `aim` (forearm/hand roll) */
+  twist?: Record<string, number>;
+  /** finger grip towards the real palm, after `aim`: k = curl per finger (index…pinky) 0 flat … 1 fist, thumb 0…1 */
+  grip?: { l?: Grip; r?: Grip };
 };
 
 export type Outfit = {
@@ -51,6 +57,18 @@ export type Outfit = {
   sleeves?: number;
   /** a loose knit top: the torso is pulled onto a smooth sweater shape (no anatomy under the fabric); "female" | "male" body */
   loose?: "female" | "male";
+  /** bare skin with only boxer shorts painted on (colour = pants); top and shoes are ignored */
+  boxers?: boolean;
+  /** glove colour from the wrist outwards (needs sleeves ≥ 0.7) */
+  gloves?: string;
+  /** where the top ends at the neck (metres, default 1.45) */
+  neckY?: number;
+  /** multiply the skin texture (outside cloth) with this colour, e.g. "#7a5a48" for darker skin */
+  skin?: string;
+  /** soft belly in metres (the base body is a superhero, most people are not) */
+  belly?: number;
+  /** wet look: lower roughness of skin and cloth (0–1) */
+  wet?: number;
 };
 
 /** sweater per body (bind pose, metres): envelope rows [y, half-width, front z, back z] from the hips up to the chest,
@@ -119,14 +137,14 @@ vec3 swNormal(vec3 p){
 const dress = (mat: THREE.Material, o: Outfit) => {
   const m = (mat as THREE.MeshStandardMaterial).clone();
   m.normalScale = new THREE.Vector2(0.35, 0.35); // soften the muscle detail under the "fabric"
-  const u = { uTop: { value: new THREE.Color(o.top) }, uPants: { value: new THREE.Color(o.pants) }, uShoes: { value: new THREE.Color(o.shoes) }, uSleeve: { value: o.sleeves ?? 0.7 } };
-  const neck = o.loose ? SWEATER[o.loose].neck : [1.43, 1.47];
+  const u = { uTop: { value: new THREE.Color(o.top) }, uPants: { value: new THREE.Color(o.pants) }, uShoes: { value: new THREE.Color(o.shoes) }, uSleeve: { value: o.sleeves ?? 0.7 }, uGlove: { value: new THREE.Color(o.gloves ?? o.top) }, uWet: { value: o.wet ?? 0 }, uSkin: { value: new THREE.Color(o.skin ?? "#ffffff") } };
+  const neck = o.loose ? SWEATER[o.loose].neck : o.neckY ? [o.neckY - 0.01, o.neckY + 0.01] : [1.43, 1.47];
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vBind;" + (o.loose ? sweaterGlsl(SWEATER[o.loose]) : "")).replace("#include <begin_vertex>", "#include <begin_vertex>\nvBind = position;" + (o.loose ? "\ntransformed = mix(transformed, swPos(position), swW(position));" : ""));
     if (o.loose) sh.vertexShader = sh.vertexShader.replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nobjectNormal = normalize(mix(objectNormal, swNormal(position), swW(position)));");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vBind;\nuniform vec3 uTop; uniform vec3 uPants; uniform vec3 uShoes; uniform float uSleeve;\nfloat cloth;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vBind;\nuniform vec3 uTop; uniform vec3 uPants; uniform vec3 uShoes; uniform float uSleeve; uniform vec3 uGlove; uniform float uWet; uniform vec3 uSkin;\nfloat cloth;")
       .replace(
         "#include <map_fragment>",
         `#include <map_fragment>
@@ -136,20 +154,79 @@ const dress = (mat: THREE.Material, o: Outfit) => {
         // T-pose arms lie sideways around shoulder height: sleeves from the shoulder out to uSleeve
         float arm = smoothstep(0.16, 0.2, abs(vBind.x)) * (1.0 - smoothstep(uSleeve - 0.02, uSleeve, abs(vBind.x))) * smoothstep(1.28, 1.32, vBind.y) * (1.0 - smoothstep(1.56, 1.6, vBind.y));
         float top = max(torso, arm);
+        ${o.boxers ? "shoe = 0.0; top = 0.0; pants = (1.0 - smoothstep(1.0, 1.008, vBind.y)) * smoothstep(0.655, 0.662, vBind.y) * (1.0 - smoothstep(0.3, 0.32, abs(vBind.x)));" : ""}
         cloth = clamp(shoe + pants + top, 0.0, 1.0);
         float weave = 0.92 + 0.08 * sin(vBind.y * 900.0) * sin(vBind.x * 900.0);
+        diffuseColor.rgb = mix(diffuseColor.rgb * uSkin, diffuseColor.rgb, cloth);
         diffuseColor.rgb = mix(diffuseColor.rgb, uShoes, shoe);
         diffuseColor.rgb = mix(diffuseColor.rgb, uPants * weave, pants);
-        diffuseColor.rgb = mix(diffuseColor.rgb, uTop * weave, top);`,
+        diffuseColor.rgb = mix(diffuseColor.rgb, uTop * weave, top);
+        ${o.gloves ? "diffuseColor.rgb = mix(diffuseColor.rgb, uGlove, smoothstep(0.655, 0.66, abs(vBind.x)) * smoothstep(1.2, 1.25, vBind.y));" : ""}`,
       )
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.9, cloth);");
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.9, cloth);\nroughnessFactor = mix(roughnessFactor, 0.28, uWet);");
   };
+  if (o.belly || o.boxers) {
+    const prev = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => {
+      prev.call(m, sh, r);
+      sh.vertexShader = sh.vertexShader.replace(
+        "vBind = position;",
+        `vBind = position;
+        ${o.belly ? `{ float by = exp(-pow((position.y - 1.1) / 0.11, 2.0)) * smoothstep(0.0, 0.05, position.z) * (1.0 - smoothstep(0.1, 0.2, abs(position.x))); transformed.z += ${(o.belly ?? 0).toFixed(3)} * by; }` : ""}
+        ${o.boxers ? `{ float bx = smoothstep(0.65, 0.67, position.y) * (1.0 - smoothstep(0.99, 1.012, position.y)) * (1.0 - smoothstep(0.3, 0.32, abs(position.x)));
+          transformed += normal * bx * (0.008 + 0.014 * (1.0 - smoothstep(0.68, 0.95, position.y)));
+          float fr = bx * smoothstep(0.0, 0.04, position.z) * (1.0 - smoothstep(0.07, 0.13, abs(position.x))) * smoothstep(0.76, 0.82, position.y);
+          transformed.z = mix(transformed.z, 0.125, fr); }` : ""}`,
+      );
+    };
+  }
   if (o.loose) m.normalScale = new THREE.Vector2(0.12, 0.12); // knit, not muscles
-  m.customProgramCacheKey = () => `dress-${o.top}-${o.pants}-${o.shoes}-${o.sleeves}-${o.loose ?? ""}`;
+  m.customProgramCacheKey = () => `dress-${o.top}-${o.pants}-${o.shoes}-${o.sleeves}-${o.loose ?? ""}-${o.boxers ? 1 : 0}-${o.gloves ?? ""}-${o.wet ?? 0}-${o.skin ?? ""}-${o.belly ?? 0}-${o.neckY ?? 0}`;
   return m;
 };
 
-export const Model: React.FC<ModelProps> = ({ file, anims, clip, t = 0, p = [0, 0, 0], ry = 0, scale = 1, tint, outfit, shadows = true, attach, inPlace = false, bonePose, aim }) => {
+export type Grip = { k: number | [number, number, number, number]; thumb?: number; spread?: number };
+const FINGER = ["index", "middle", "ring", "pinky"] as const;
+/** Everything below works on world matrices with the root parked at the origin. */
+const turnWorld = (b: THREE.Object3D, axis: THREE.Vector3, ang: number) => {
+  const q = new THREE.Quaternion().setFromAxisAngle(axis, ang).multiply(b.getWorldQuaternion(new THREE.Quaternion()));
+  b.quaternion.copy(b.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q));
+  b.updateMatrixWorld(true);
+};
+const wpos = (b: THREE.Object3D) => b.getWorldPosition(new THREE.Vector3());
+const applyGrip = (root: THREE.Object3D, side: "l" | "r", g: Grip) => {
+  const get = (n: string) => root.getObjectByName(`${n}_${side}`);
+  const hand = get("hand");
+  const i1 = get("index_01");
+  const p1 = get("pinky_01");
+  if (!hand || !i1 || !p1) return;
+  const h = wpos(hand);
+  const across = wpos(p1).sub(wpos(i1)).normalize(); // index → pinky
+  const fwd = wpos(i1).add(wpos(p1)).multiplyScalar(0.5).sub(h).normalize();
+  const palm = new THREE.Vector3().crossVectors(fwd, across).multiplyScalar(side === "l" ? -1 : 1).normalize();
+  const axis = new THREE.Vector3().crossVectors(fwd, palm).normalize();
+  const ks = Array.isArray(g.k) ? g.k : [g.k, g.k, g.k, g.k];
+  FINGER.forEach((n, i) => {
+    [1.2, 1.5, 0.95].forEach((a, j) => {
+      const b = get(`${n}_0${j + 1}`);
+      if (b) turnWorld(b, axis, a * ks[i]);
+    });
+  });
+  const th = g.thumb ?? 0;
+  if (th) {
+    const t1 = get("thumb_01");
+    const t2 = get("thumb_02");
+    const t3 = get("thumb_03");
+    if (t1 && t2 && t3) {
+      const to = palm.clone().multiplyScalar(1).addScaledVector(across, 0.7).normalize();
+      for (const [b, c, a] of [[t1, t2, 0.55], [t2, t3, 0.45], [t3, t3, 0.6]] as const) {
+        const d = b === c ? wpos(t3).sub(wpos(t2)) : wpos(c).sub(wpos(b));
+        turnWorld(b, new THREE.Vector3().crossVectors(d.normalize(), to).normalize(), a * th);
+      }
+    }
+  }
+};
+export const Model: React.FC<ModelProps> = ({ file, anims, clip, t = 0, p = [0, 0, 0], ry = 0, scale = 1, tint, outfit, shadows = true, attach, inPlace = false, bonePose, aim, twist, grip, material }) => {
   const gltf = useGltf(file);
   const lib = useGltf(anims ?? file);
   const inst = useMemo(() => {
@@ -173,6 +250,10 @@ export const Model: React.FC<ModelProps> = ({ file, anims, clip, t = 0, p = [0, 
           }) as unknown as THREE.Material;
           if ((m.material as unknown as THREE.Material[]).length === 1) m.material = (m.material as unknown as THREE.Material[])[0];
         }
+        if (material) {
+          m.material = material;
+          m.castShadow = false;
+        }
       }
     });
     const mixer = new THREE.AnimationMixer(root);
@@ -185,10 +266,19 @@ export const Model: React.FC<ModelProps> = ({ file, anims, clip, t = 0, p = [0, 
       action.play();
     }
     return { root, mixer, action };
-  }, [gltf, lib, clip, tint, outfit, shadows]);
+  }, [gltf, lib, clip, tint, outfit, shadows, material]);
   if (!inst) return null;
   if (inst.action) inst.mixer.setTime(t % inst.action.getClip().duration);
   if (inPlace) inst.root.getObjectByName("root")?.position.set(0, 0, 0);
+  // The mixer only writes bones whose clip value changed since the last call, so with a still `t` our extra rotations
+  // would pile up on every re-render: put back the clip pose first.
+  const gripped = (["l", "r"] as const).flatMap((sd) => (grip?.[sd] ? [...FINGER, "thumb"].flatMap((n) => [1, 2, 3].map((j) => `${n}_0${j}_${sd}`)) : []));
+  const touched = [...new Set([...Object.keys(bonePose ?? {}), ...Object.keys(aim ?? {}), ...Object.keys(twist ?? {}), ...gripped])].map((n) => inst.root.getObjectByName(n)).filter(Boolean) as THREE.Object3D[];
+  for (const b of touched) {
+    const { q0, q1 } = b.userData as { q0?: THREE.Quaternion; q1?: THREE.Quaternion };
+    if (q0 && q1 && b.quaternion.equals(q1)) b.quaternion.copy(q0);
+    b.userData.q0 = b.quaternion.clone();
+  }
   if (bonePose)
     for (const [name, [x, y, z]] of Object.entries(bonePose)) {
       const b = inst.root.getObjectByName(name);
@@ -198,7 +288,7 @@ export const Model: React.FC<ModelProps> = ({ file, anims, clip, t = 0, p = [0, 
         b.rotation.z += z;
       }
     }
-  if (aim) {
+  if (aim || twist || grip) {
     // work in model space: park the root at the origin, aim, then put it back (r3f only re-applies changed props)
     const r = inst.root;
     const sp = r.position.clone();
@@ -210,24 +300,36 @@ export const Model: React.FC<ModelProps> = ({ file, anims, clip, t = 0, p = [0, 
     r.updateMatrixWorld(true);
     const a = new THREE.Vector3();
     const b = new THREE.Vector3();
-    for (const [name, d] of Object.entries(aim)) {
+    for (const [name, d] of Object.entries(aim ?? {})) {
       const bone = r.getObjectByName(name);
       const child = bone?.children.find((c) => (c as THREE.Bone).isBone);
-      if (!bone || !child || !bone.parent) continue;
+      if (!bone || !bone.parent) continue;
       bone.getWorldPosition(a);
-      child.getWorldPosition(b);
+      if (child) child.getWorldPosition(b);
+      // end bones (the head) point the way their parent points
+      else b.copy(a).multiplyScalar(2).sub(bone.parent.getWorldPosition(new THREE.Vector3()));
       const cur = b.sub(a).normalize();
       const want = new THREE.Vector3(...d).normalize();
       const turn = new THREE.Quaternion().setFromUnitVectors(cur, want);
       const world = turn.multiply(bone.getWorldQuaternion(new THREE.Quaternion()));
       bone.quaternion.copy(bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(world));
       bone.updateMatrixWorld(true);
+      if (twist?.[name]) turnWorld(bone, want, twist[name]);
     }
+    for (const [name, ang] of Object.entries(twist ?? {})) {
+      if (aim?.[name]) continue;
+      const bone = r.getObjectByName(name);
+      const child = bone?.children.find((c) => (c as THREE.Bone).isBone);
+      if (bone?.parent) turnWorld(bone, (child ? wpos(child).sub(wpos(bone)) : wpos(bone).sub(wpos(bone.parent))).normalize(), ang);
+    }
+    if (grip?.l) applyGrip(r, "l", grip.l);
+    if (grip?.r) applyGrip(r, "r", grip.r);
     r.position.copy(sp);
     r.quaternion.copy(sq);
     r.scale.copy(ss);
     r.updateMatrixWorld(true);
   }
+  for (const b of touched) b.userData.q1 = b.quaternion.clone();
   const attached = (attach ? (Array.isArray(attach) ? attach : [attach]) : []).map((a) => ({ a, bone: inst.root.getObjectByName(a.bone) }));
   return (
     <>
