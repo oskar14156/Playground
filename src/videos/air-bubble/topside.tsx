@@ -389,9 +389,9 @@ export const diveFeet = (fins = false) =>
         <Shoe color="#1a1f25" sole="#0d1013" />
         {fins ? (
           <group rotation={FOOT}>
-            <RB p={[0, -0.05, 0.1]} s={[0.15, 0.085, 0.24]} r={0.036} color="#e0b81f" rough={0.45} />
+            <RB p={[0, -0.05, 0.1]} s={[0.15, 0.085, 0.24]} r={0.036} color="#c79a12" rough={0.8} />
             <mesh geometry={finGeo()} position={[0, -0.06, 0.16]} castShadow>
-              <meshStandardMaterial color="#e0b81f" roughness={0.42} side={THREE.DoubleSide} />
+              <meshStandardMaterial color="#c79a12" roughness={0.85} envMapIntensity={0.4} side={THREE.DoubleSide} />
             </mesh>
             {[-1, 1].map((s) => (
               <RB key={s} p={[s * 0.092, -0.055, 0.4]} s={[0.014, 0.034, 0.5]} r={0.006} rot={[0, s * 0.07, 0]} color="#22262b" rough={0.6} />

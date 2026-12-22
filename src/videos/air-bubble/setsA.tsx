@@ -295,7 +295,9 @@ export const SetDark: Set = ({ f }) => {
 export const SetCrayfish: Set = ({ f }) => {
   const t = T(f - c.crayfish) + 1;
   const k = T(f - c.crayfish);
-  const cam: Cam = { pos: [0.6 - 0.05 * k, 1.02, 1.4 - 0.08 * k], look: [0.2, 0.92, 0.36], fov: 24 };
+  const cam: Cam = { pos: [0.6 - 0.05 * k, 1.02, 1.4 - 0.16 * k], look: [0.2, 0.92 - 0.015 * k, 0.36], fov: 23 };
+  // the leg jerks at every bite
+  const jerk = Math.pow(Math.max(0, Math.sin(t * 10 - 0.5)), 6);
   return (
     <ViewMode mode="nightvision" id="cray">
       <SeaCanvas cam={cam} bg="#0a1a1d" fogColor="#0a1a1d" fog={0.25} env={0.35} ao={1.6} aoR={0.06} bloom={0.5}>
@@ -304,11 +306,11 @@ export const SetCrayfish: Set = ({ f }) => {
         <Cook
           clip="Sitting_Idle_Loop"
           t={0.6}
-          p={[0, 0.62, 0]}
+          p={[0.004 * jerk, 0.62 + 0.004 * jerk, 0.007 * jerk]}
           attach={[
-            { bone: "calf_l", node: <Crayfish p={[0.012, 0.2 - 0.03 * T(f - c.crayfish), -0.052]} rot={[-Math.PI / 2, -1.9 + 0.12 * Math.sin(t * 2), 0]} t={t} s={1.0} pinch={1} /> },
-            { bone: "calf_l", node: <Crayfish p={[0.0, 0.05, -0.062]} rot={[-Math.PI / 2, 1.2 + 0.1 * Math.sin(t * 1.7), 0]} t={t + 1.3} s={0.85} pinch={1} color="#a8553a" /> },
-            { bone: "calf_r", node: <Crayfish p={[0, 0.12 + 0.02 * T(f - c.crayfish), -0.055]} rot={[-Math.PI / 2, 1.7, 0]} t={t + 2} s={0.95} pinch={0.8} /> },
+            { bone: "calf_l", node: <Crayfish p={[0.012, 0.185 + 0.05 * k, -0.052]} rot={[-Math.PI / 2, -1.9 + 0.12 * Math.sin(t * 2), 0]} t={t} s={1.0} pinch={1} /> },
+            { bone: "calf_l", node: <Crayfish p={[0.004 * Math.sin(k * 2), 0.055 - 0.03 * k, -0.062]} rot={[-Math.PI / 2, 1.2 + 0.1 * Math.sin(t * 1.7), 0]} t={t + 1.3} s={0.85} pinch={1} color="#a8553a" /> },
+            { bone: "calf_r", node: <Crayfish p={[0, 0.1 + 0.045 * k, -0.055]} rot={[-Math.PI / 2, 1.7, 0]} t={t + 2} s={0.95} pinch={0.8} /> },
           ]}
         />
         <Motes c={[0.1, 0.95, 0.4]} box={[1.0, 1.0, 0.9]} n={320} t={t} size={0.0035} amb={0.8} />

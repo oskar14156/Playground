@@ -237,10 +237,22 @@ export const SetDeck: Set = ({ f }) => {
 const DeckShot: Set = ({ f }) => {
   const t = T(f - c.years2);
   const down = ramp(f, c.years2 + 3, c.became - 9, easeInOut);
-  const y = 2.25 - 0.645 * down;
+  const y = 2.07 - 0.465 * down;
   const lock = ramp(f, c.became - 9, c.became - 5);
   const cam: Cam = { pos: [0.55 - 0.3 * down, 1.72, 2.5 - 0.35 * down], look: [0, 1.78, 0], fov: 44 };
-  const arm = (k: number) => ({ up: [k * 0.72, 0.2 + 0.65 * (1 - down), 0.55] as V3, lo: [-k * 0.55, 1.0 - 0.1 * down, 0.12] as V3 });
+  // two-bone reach: the palms stay on the sides of the helmet all the way down
+  const arm = (k: number) => {
+    const S = new THREE.Vector3(k * 0.212, 1.45, -0.05);
+    const W = new THREE.Vector3(k * (0.2 + 0.02 * down), y - 0.115, 0.05 + 0.03 * down);
+    const d = W.clone().sub(S);
+    const [L1, L2, D] = [0.251, 0.243, Math.min(0.49, d.length())];
+    const x = (L1 * L1 - L2 * L2 + D * D) / (2 * D);
+    const u = d.clone().normalize();
+    const pole = new THREE.Vector3(k * 1, -0.25, 0.35);
+    pole.addScaledVector(u, -pole.dot(u)).normalize();
+    const E = S.clone().addScaledVector(u, x).addScaledVector(pole, Math.sqrt(Math.max(0, L1 * L1 - x * x)));
+    return { up: E.clone().sub(S).toArray() as V3, lo: W.clone().sub(E).toArray() as V3 };
+  };
   return (
     <AbsoluteFill>
       <SeaCanvas cam={cam} bg="#f0b27a" fogColor="#f0b27a" fog={0.004} env={0.5} ao={1.5} aoR={0.25} bloom={0.75} far={700} vignette={0.35}>
@@ -251,7 +263,7 @@ const DeckShot: Set = ({ f }) => {
         <KeyLight p={[4, 5, 6]} target={[0, 1.4, 0]} intensity={2.4} color="#ffe2bd" size={4} />
         <Deck />
         <StormSea t={t} rogue={{ z: -200, h: 0 }} flash={0} day={1} lift={-3.6} amp={0.5} />
-        <Diver mood={CALM} cook helmet={false} clip="Idle_Loop" t={t + 0.3} p={[0, 0, 0]} aim={{ upperarm_l: arm(1).up, lowerarm_l: arm(1).lo, hand_l: [-0.25, 1, 0.1], upperarm_r: arm(-1).up, lowerarm_r: arm(-1).lo, hand_r: [0.25, 1, 0.1] }} grip={{ l: { k: 0.25, thumb: 0.2 }, r: { k: 0.25, thumb: 0.2 } }} />
+        <Diver mood={CALM} cook helmet={false} clip="Idle_Loop" t={t + 0.3} p={[0, 0, 0]} aim={{ upperarm_l: arm(1).up, lowerarm_l: arm(1).lo, hand_l: [-0.12, 1, 0.05], upperarm_r: arm(-1).up, lowerarm_r: arm(-1).lo, hand_r: [0.12, 1, 0.05] }} grip={{ l: { k: 0.25, thumb: 0.2 }, r: { k: 0.25, thumb: 0.2 } }} />
         <DiveHelmet p={[0, y, 0.02]} s={1.06} lamp={lock} glass={0.14} />
       </SeaCanvas>
       <Tag f={f} from={c.years2 - 1} big="2 YEARS LATER" y={195} size={118} color="#fff" />

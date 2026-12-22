@@ -4,7 +4,7 @@ import { AbsoluteFill, useVideoConfig } from "remotion";
 import { Cam, project, V3 } from "../../lib/three/core";
 import { fonts } from "../../lib/theme";
 import { easeInOut, easeOut, keys, ramp, seeded } from "../../lib/timing";
-import { Cola, ROOM, WATER } from "./cabin";
+import { Cola, CrownCap, ROOM, WATER } from "./cabin";
 import { CabinScene } from "./cabinScene";
 import { c } from "./cues";
 import { fade, Pin, Tag, Wash } from "./hud";
@@ -41,7 +41,9 @@ export const SetMath: Set = ({ f }) => {
         {CUBES.map((p, i) => {
           const on = ramp(f, c.person + 4 + i * 2.6, c.person + 11 + i * 2.6, easeOut);
           const gone = i >= 6 ? ramp(f, c.six - 4 + (9 - i) * 2.5, c.six + 4 + (9 - i) * 2.5) : 0;
-          return <AirBox key={i} p={[p[0] + 0.02 + gone * 0.5, p[1] + 0.52 + (1 - on) * 0.12 - gone * 0.1, p[2] - gone * 2.2 + (1 - on) * 1.1]} s={0.95 * (0.6 + 0.4 * on) * (1 - 0.45 * gone)} t={t} seed={i + 1} color={gone > 0.02 ? "#ff6a55" : his ? "#ffc27a" : "#8fe9ff"} o={on * (1 - gone)} dots={11} size={0.022} edge={0.016} fill={0.09} />;
+          // the day passes: he uses the air up cube by cube
+          const use = Math.exp(-(((f - (c.ten + 16 + i * 3.6)) / 4) ** 2)) * (his ? 0 : 1);
+          return <AirBox key={i} p={[p[0] + 0.02 + gone * 0.5, p[1] + 0.52 + (1 - on) * 0.12 - gone * 0.1, p[2] - gone * 2.2 + (1 - on) * 1.1]} s={0.95 * (0.6 + 0.4 * on) * (1 - 0.45 * gone) * (1 - 0.05 * use)} t={t} seed={i + 1} color={gone > 0.02 ? "#ff6a55" : his ? "#ffc27a" : "#8fe9ff"} o={on * (1 - gone)} dots={11} size={0.022} edge={0.016 + 0.012 * use} fill={0.09 + 0.3 * use} />;
         })}
         <Motes c={[0, 2, 2]} box={[8, 5, 6]} n={300} t={t} size={0.012} amb={0.3} />
       </SeaCanvas>
@@ -116,7 +118,7 @@ const Porthole: Set = ({ f }) => {
   );
 };
 /** the same air at 0, 10, 20, 30 m: 24 → 12 → 8 → 6 m³ (Boyle) */
-const COL = { top: 13.2, bot: -2.95 };
+const COL = { top: 10.6, bot: -2.95 };
 const yAt = (d: number) => COL.top + ((COL.bot - COL.top) * d) / 30;
 export const SetSqueeze: Set = ({ f }) => {
   const t = T(f - c.d30);
@@ -253,10 +255,7 @@ export const SetFizz: Set = ({ f }) => {
           <pointLight position={[-0.3, 0.2, -0.25]} intensity={0.6} color="#ff9a4a" />
           <Cola cap={popK <= 0} fill={0.86} rot={[0, 0.15, 0]} />
           {popK > 0 ? (
-            <mesh position={[0.35 * popK, 0.235 + 0.9 * popK - 2.4 * popK * popK, 0.12 * popK]} rotation={[popK * 14, 0, popK * 9]}>
-              <cylinderGeometry args={[0.0165, 0.0165, 0.009, 24]} />
-              <meshStandardMaterial color="#c81d1d" metalness={0.4} roughness={0.35} />
-            </mesh>
+            <CrownCap p={[0.35 * popK, 0.235 + 0.9 * popK - 2.4 * popK * popK, 0.05 * popK]} rot={[0.5 + popK * 17, 0, 0.4 + popK * 11]} />
           ) : null}
           <Bubbles p={[0, 0.03, 0.02]} born={popK > 0 ? popK + 1.2 : T(f - c.swim) * 0.4} n={popK > 0 ? 90 : 12} rate={popK > 0 ? 75 : 12} spread={0.02} size={0.006} speed={0.16} life={1.1} top={0.2} />
           <Foam k={popK} t={t} />

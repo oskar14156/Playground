@@ -63,15 +63,22 @@ jobs:
             npx remotion render "$AUD" "parts/aud_$(printf %02d $P).wav" --codec=wav --frames=$A-$B \
               --gl=swangle --concurrency=4 --timeout=240000 --log=error
           else
-            # the software GPU sometimes dies under load and leaves black frames: check, then repeat with fewer tabs
-            O="parts/part_$(printf %02d $P).mp4"; OK=
-            for C in 3 2 1; do
-              rm -f "$O"
-              if npx remotion render "$SLUG" "$O" --frames=$A-$B --muted --crf=16 --gl=swangle --concurrency=$C --timeout=240000 --log=error \
-                && python3 scripts/blackframes.py "$O" $A; then OK=1; break; fi
-              echo "part $P failed with $C tabs, again"
+            # the software GPU sometimes dies under load and leaves black frames:
+            # short segments with a fresh browser each, checked one by one, repeated with fewer tabs
+            npx remotion bundle src/index.ts --out-dir=/tmp/site --log=error
+            : > seg.txt
+            for S in 0 1 2 3; do
+              X=$(( A + (B + 1 - A) * S / 4 )); Y=$(( A + (B + 1 - A) * (S + 1) / 4 - 1 )); O="$PWD/seg_$S.mp4"; OK=
+              for C in 3 2 1 1; do
+                rm -f "$O"
+                if timeout 1200 npx remotion render /tmp/site "$SLUG" "$O" --frames=$X-$Y --muted --crf=16 --gl=swangle --concurrency=$C --timeout=240000 --log=error \
+                  && python3 scripts/blackframes.py "$O" $X; then OK=1; break; fi
+                echo "RETRY part $P segment $S ($X-$Y) failed with $C tabs"
+              done
+              test -n "$OK"; echo "file '$O'" >> seg.txt; echo "segment $S done after $(( $(date +%s) - T0 )) s"
             done
-            test -n "$OK"
+            ffmpeg -v error -f concat -safe 0 -i seg.txt -c:v copy "parts/part_$(printf %02d $P).mp4"
+            test "$(ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 "parts/part_$(printf %02d $P).mp4")" -eq $(( B - A + 1 ))
           fi
           echo "took $(( $(date +%s) - T0 )) s"; ls -la parts
       - uses: actions/upload-artifact@v4

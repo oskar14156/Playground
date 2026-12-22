@@ -347,6 +347,31 @@ const glassMat = memo(
 );
 // ───────────────────────── loose things ─────────────────────────
 /** Half-litre glass bottle of cola, origin at the base, 0.23 m tall. */
+let crown: THREE.BufferGeometry | undefined;
+/** crown cork: red lid with 21 crimped teeth, silver inside */
+export const CrownCap: React.FC<{ p?: V3; rot?: V3 }> = ({ p, rot }) => {
+  if (!crown) {
+    const g = new THREE.CylinderGeometry(0.0142, 0.0165, 0.009, 126, 3, true);
+    const a = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < a.count; i++) {
+      const [x, y, z] = [a.getX(i), a.getY(i), a.getZ(i)];
+      const k = 1 + 0.075 * Math.cos(Math.atan2(z, x) * 21) * Math.min(1, Math.max(0, 0.6 - y / 0.0075));
+      a.setXYZ(i, x * k, y, z * k);
+    }
+    g.computeVertexNormals();
+    crown = g;
+  }
+  return (
+    <group position={p} rotation={rot}>
+      <mesh geometry={crown}>
+        <meshStandardMaterial color="#c81d1d" metalness={0.45} roughness={0.32} side={THREE.DoubleSide} />
+      </mesh>
+      <Cyl p={[0, 0.0042, 0]} r={0.0143} h={0.0014} color="#c81d1d" metal={0.45} rough={0.32} />
+      <Cyl p={[0, 0.0051, 0]} r={0.0098} h={0.0006} color="#f3ece0" rough={0.5} />
+      <Cyl p={[0, 0.0032, 0]} r={0.0138} h={0.0006} color="#c9ced1" metal={0.8} rough={0.35} />
+    </group>
+  );
+};
 export const Cola: React.FC<{ p?: V3; rot?: V3; s?: number; fill?: number; cap?: boolean; part?: number }> = ({ p = [0, 0, 0], rot = [0, 0, 0], s = 1, fill = 0.85, cap = true, part = 0 }) => {
   const { glass, liquid } = useMemo(() => {
     const prof: [number, number][] = [[0.0, 0.002], [0.028, 0.002], [0.032, 0.012], [0.031, 0.05], [0.0265, 0.085], [0.03, 0.12], [0.031, 0.14], [0.026, 0.168], [0.0155, 0.198], [0.0125, 0.212], [0.0145, 0.222], [0.0145, 0.23]];
@@ -370,7 +395,7 @@ export const Cola: React.FC<{ p?: V3; rot?: V3; s?: number; fill?: number; cap?:
         <cylinderGeometry args={[0.0325, 0.032, 0.042, 48, 1, true]} />
         <meshStandardMaterial map={lab} roughness={0.5} />
       </mesh>
-      {cap ? <Cyl p={[0, 0.233, 0]} r={0.0165} h={0.009} color="#c81d1d" metal={0.4} rough={0.35} /> : null}
+      {cap ? <CrownCap p={[0, 0.233, 0]} /> : null}
     </group>
   );
 };
@@ -389,9 +414,12 @@ export const Flashlight: React.FC<{ p?: V3; rot?: V3; on?: number }> = ({ p = [0
 /** Crayfish / spiny crawler, about 0.16 m long, facing +x. */
 export const Crayfish: React.FC<{ p: V3; ry?: number; rot?: V3; s?: number; t: number; pinch?: number; color?: string }> = ({ p, ry = 0, rot, s = 1, t, pinch = 0.5, color = "#b5492a" }) => {
   const m = steel({ color, rust: 0.0, rough: 0.32, metal: 0, scale: 16, seed: 31, wet: 0.35 });
+  // nibbling: a quick lunge, both claws snap shut on the skin
+  const snap = pinch * Math.pow(Math.max(0, Math.sin(t * 10)), 3);
   const tail = Array.from({ length: 6 }, (_, i) => i);
   return (
     <group position={p} rotation={rot ?? [0, ry, 0]} scale={s}>
+      <group position={[0.009 * snap, 0.002 * Math.sin(t * 5), 0]} rotation={[0.05 * Math.sin(t * 5.5), 0.06 * Math.sin(t * 3.7), -0.1 * snap]}>
       {/* carapace */}
       <mesh material={m} position={[0.012, 0.022, 0]} scale={[1.75, 0.88, 0.95]} castShadow receiveShadow>
         <sphereGeometry args={[0.02, 28, 20]} />
@@ -401,7 +429,7 @@ export const Crayfish: React.FC<{ p: V3; ry?: number; rot?: V3; s?: number; t: n
       </mesh>
       {/* tail segments curling down */}
       {tail.map((i) => (
-        <mesh key={i} material={m} position={[-0.026 - i * 0.0115, 0.021 - i * i * 0.0006 + 0.001 * Math.sin(t * 3 - i), 0]} rotation={[0, 0, 0.14 * i]} scale={[0.62, 0.8 - i * 0.05, 0.95 - i * 0.07]} castShadow>
+        <mesh key={i} material={m} position={[-0.026 - i * 0.0115, 0.021 - i * i * 0.0006 + 0.0035 * (i / 5) * Math.sin(t * 6 - i * 0.7), 0]} rotation={[0, 0, 0.14 * i]} scale={[0.62, 0.8 - i * 0.05, 0.95 - i * 0.07]} castShadow>
           <sphereGeometry args={[0.0165, 20, 14]} />
         </mesh>
       ))}
@@ -420,21 +448,21 @@ export const Crayfish: React.FC<{ p: V3; ry?: number; rot?: V3; s?: number; t: n
           </mesh>
           {/* legs: two segments each, walking */}
           {[0, 1, 2, 3].map((i) => {
-            const w = Math.sin(t * 7 + i * 1.6 + (k > 0 ? 0 : 1.5));
-            const a = (i - 1.4) * 0.34 + 0.16 * w;
+            const w = Math.sin(t * 13 + i * 1.6 + (k > 0 ? 0 : 1.5));
+            const a = (i - 1.4) * 0.34 + 0.27 * w;
             return (
               <group key={i} position={[0.024 - i * 0.012, 0.016, k * 0.014]} rotation={[0, k * -a, 0]}>
                 <mesh material={m} position={[0, 0.008, k * 0.013]} rotation={[k * 1.05, 0, 0]} castShadow>
                   <capsuleGeometry args={[0.0022, 0.026, 4, 8]} />
                 </mesh>
-                <mesh material={m} position={[0, 0.002 + 0.002 * w, k * 0.032]} rotation={[k * -0.42, 0, 0]} castShadow>
+                <mesh material={m} position={[0, 0.002 + 0.004 * w, k * 0.032]} rotation={[k * -0.42, 0, 0]} castShadow>
                   <capsuleGeometry args={[0.0015, 0.028, 4, 8]} />
                 </mesh>
               </group>
             );
           })}
           {/* claws */}
-          <group position={[0.034, 0.015, k * 0.016]} rotation={[0, k * -0.55, 0.05 + 0.12 * Math.sin(t * 2.3 + k)]}>
+          <group position={[0.034, 0.015, k * 0.016]} rotation={[0, k * -0.55, 0.1 + 0.1 * Math.sin(t * 2.3 + k) - 0.34 * snap]}>
             <mesh material={m} position={[0.014, 0.002, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
               <capsuleGeometry args={[0.0042, 0.02, 6, 12]} />
             </mesh>
@@ -443,19 +471,20 @@ export const Crayfish: React.FC<{ p: V3; ry?: number; rot?: V3; s?: number; t: n
                 <sphereGeometry args={[0.0105, 20, 14]} />
               </mesh>
               {[-1, 1].map((j) => (
-                <mesh key={j} material={m} position={[0.02, 0, j * 0.0048]} rotation={[0, -j * (0.12 + 0.4 * pinch * (0.5 + 0.5 * Math.sin(t * 5 + k))), -Math.PI / 2]} castShadow>
+                <mesh key={j} material={m} position={[0.02, 0, j * 0.0048]} rotation={[0, -j * (0.05 + 0.5 * pinch * (1 - snap / Math.max(0.01, pinch))), -Math.PI / 2]} castShadow>
                   <coneGeometry args={[0.0046, 0.024, 12]} />
                 </mesh>
               ))}
             </group>
           </group>
           {/* antennae */}
-          <mesh position={[0.082, 0.045 + 0.006 * Math.sin(t * 2 + k), k * 0.026]} rotation={[k * 0.4, 0, -1.15 + 0.1 * Math.sin(t * 2.4 + k)]}>
+          <mesh position={[0.082, 0.045 + 0.006 * Math.sin(t * 2 + k), k * 0.026]} rotation={[k * 0.4, 0, -1.15 + 0.26 * Math.sin(t * 4.4 + k * 1.3)]}>
             <cylinderGeometry args={[0.0003, 0.0011, 0.085, 6]} />
             <meshStandardMaterial color="#c9643a" roughness={0.5} />
           </mesh>
         </group>
       ))}
+      </group>
     </group>
   );
 };
