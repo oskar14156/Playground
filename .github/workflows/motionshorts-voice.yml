@@ -1,0 +1,44 @@
+name: motionshorts voice test
+# Free expressive voices (scripts/voice_try8.py), one job per voice. Manual only. Branch motionshorts-try8.
+on:
+  workflow_dispatch:
+    inputs:
+      slug: { description: "unused", default: "" }
+      args: { description: "engine[:voice] ...", default: "" }
+      ref: { description: "unused", default: "" }
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: { v: "${{ steps.p.outputs.v }}" }
+    steps:
+      - id: p
+        env: { ARGS: "${{ inputs.args }}" }
+        run: echo "v=[$(echo "$ARGS" | tr -s ' ' '\n' | sed 's/.*/"&"/' | paste -sd, -)]" >> "$GITHUB_OUTPUT"
+  speak:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { v: "${{ fromJSON(needs.plan.outputs.v) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - env: { V: "${{ matrix.v }}" }
+        run: |
+          case "$V" in
+            orpheus*) pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu; pip install -q snac huggingface_hub soundfile faster-whisper; pip install -q llama-cpp-python --prefer-binary --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu ;;
+            qwen*) pip install -q 'torch==2.8.*' 'torchaudio==2.8.*' --index-url https://download.pytorch.org/whl/cpu; pip install -q qwen-tts soundfile faster-whisper 'av<16' ;;
+            kokoro*) sudo timeout 90 apt-get update -qq >/dev/null; sudo apt-get install -y -qq espeak-ng >/dev/null; pip install -q 'torch==2.6.0' --index-url https://download.pytorch.org/whl/cpu; pip install -q kokoro soundfile faster-whisper ;;
+            *) pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu; pip install -q "setuptools<81" chatterbox-tts soundfile faster-whisper ;;
+          esac
+          python scripts/voice_try8.py "$V"
+      - id: n
+        if: always()
+        env: { V: "${{ matrix.v }}" }
+        run: echo "n=${V//:/-}" >> "$GITHUB_OUTPUT"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "try-${{ steps.n.outputs.n }}", path: "try/", retention-days: 7, if-no-files-found: ignore }
