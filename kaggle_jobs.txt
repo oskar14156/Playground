@@ -1,0 +1,1 @@
+60 24 24 end3:all end2:all end1:all couch:all vm:all home1:all lock:all door:all drop:all turn2:all turn1:all nosig:all calls:all load3:all frank4:all frank3:all
