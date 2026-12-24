@@ -1,0 +1,23 @@
+name: motionshorts floor-8 word times
+# Hears the words of the recorded parts and cuts them into pieces (scripts/voice_gem8.py cut). Manual only. Started by scripts/pg_gem8.sh.
+on:
+  workflow_dispatch:
+    inputs:
+      slug: { description: "unused", default: "" }
+      args: { description: "unused", default: "" }
+      ref: { description: "unused", default: "" }
+permissions:
+  contents: read
+jobs:
+  cut:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: mkdir -p take && pip install -q faster-whisper soundfile numpy && python scripts/voice_gem8.py cut parts take | tee take/hear.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "take", path: "take/", retention-days: 7, if-no-files-found: ignore }
