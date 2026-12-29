@@ -24,6 +24,12 @@ on:
       public_key:
         description: Base64 of the PEM public key the artifact is encrypted to
         required: true
+      checks:
+        description: Only these checks (e2e), empty for all
+        default: ''
+      apis:
+        description: Android API levels (e2e)
+        default: '[30,35,36]'
 
 permissions:
   contents: read
@@ -40,9 +46,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ${{ fromJSON(inputs.kind == 'e2e' && '[30,35,36]' || '[0]') }}
+        api: ${{ fromJSON(inputs.kind == 'e2e' && inputs.apis || '[0]') }}
     env:
       KIND: ${{ inputs.kind }}
+      CHECKS: ${{ inputs.checks }}
     steps:
       - name: Check out the private repository
         uses: actions/checkout@v4
@@ -85,7 +92,7 @@ jobs:
           disable-animations: false
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -camera-back ${{ matrix.api == 30 && 'emulated' || 'virtualscene' }}
-          script: bash app/scripts/ci/e2e.sh
+          script: bash app/scripts/ci/e2e.sh $CHECKS
       - name: Encrypt the result
         if: always()
         env:
