@@ -1,0 +1,102 @@
+# Builds and tests Werkpix from the private repository.
+#
+# Nothing secret enters this public workflow beyond the read token every bridge
+# job here uses. The bundle leaves unsigned and is signed on the developer's
+# Mac. Build logs and results are encrypted to a public key passed in at
+# dispatch; this log shows the names of the checks and their results only.
+name: Werkpix Android
+run-name: Werkpix Android ${{ inputs.tag }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: What to do
+        type: choice
+        options: [bundle, apk, e2e]
+        required: true
+      ref:
+        description: Commit of oskar14156/werkpix
+        required: true
+      tag:
+        description: Name of this run
+        required: true
+      public_key:
+        description: Base64 of the PEM public key the artifact is encrypted to
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: werkpix-android-${{ inputs.kind }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: ${{ inputs.kind }}${{ matrix.api && format(' API {0}', matrix.api) || '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ${{ fromJSON(inputs.kind == 'e2e' && '[30,35,36]' || '[0]') }}
+    env:
+      KIND: ${{ inputs.kind }}
+    steps:
+      - name: Check out the private repository
+        uses: actions/checkout@v4
+        with:
+          repository: oskar14156/werkpix
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.CI_BRIDGE_READ_TOKEN }}
+          path: app
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Set up
+        run: bash app/scripts/ci/setup.sh "$KIND"
+      - name: Build
+        run: bash app/scripts/ci/build.sh "$KIND"
+      - name: Allow KVM
+        if: inputs.kind == 'e2e'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test on the emulator
+        if: inputs.kind == 'e2e'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: false
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -camera-back ${{ matrix.api == 30 && 'emulated' || 'virtualscene' }}
+          script: bash app/scripts/ci/e2e.sh
+      - name: Encrypt the result
+        if: always()
+        env:
+          PUBLIC_KEY_B64: ${{ inputs.public_key }}
+        run: bash app/scripts/ci/pack.sh "$KIND"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: werkpix-${{ inputs.kind }}${{ matrix.api && format('-{0}', matrix.api) || '' }}
+          path: out
+          retention-days: 2
+      - name: Remove the private checkout
+        if: always()
+        run: rm -rf app out
