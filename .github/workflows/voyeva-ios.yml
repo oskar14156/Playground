@@ -1,0 +1,76 @@
+# Builds and tests the Voyeva iPhone app from the private repository.
+#
+# Nothing secret enters this public workflow beyond the read token every bridge
+# job here uses. The app leaves unsigned and is signed on the developer's Mac.
+# Build logs and results are encrypted to a public key passed in at dispatch.
+name: Voyeva iOS
+run-name: Voyeva iOS ${{ inputs.tag }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: What to do
+        type: choice
+        options: [app, test]
+        required: true
+      ref:
+        description: Commit of oskar14156/TravelBuddy
+        required: true
+      tag:
+        description: Name of this run
+        required: true
+      public_key:
+        description: Base64 of the PEM public key the artifact is encrypted to
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voyeva-ios-${{ inputs.kind }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: ${{ inputs.kind }}
+    runs-on: xcode-27
+    timeout-minutes: 75
+    steps:
+      - name: Check out the private repository
+        uses: actions/checkout@v4
+        with:
+          repository: oskar14156/TravelBuddy
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.CI_BRIDGE_READ_TOKEN }}
+          path: app
+          persist-credentials: false
+      - name: Build
+        env:
+          KIND: ${{ inputs.kind }}
+          CI_OUT: ${{ github.workspace }}/out
+        run: bash app/scripts/ci/ios-build.sh "$KIND"
+      - name: Encrypt the result
+        if: always()
+        env:
+          PUBLIC_KEY_B64: ${{ inputs.public_key }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$PUBLIC_KEY_B64" | base64 -d > public.pem
+          tar -cf payload.tar -C out .
+          openssl rand -out session.key 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in payload.tar -out payload.enc -pass file:session.key
+          openssl pkeyutl -encrypt -pubin -inkey public.pem -pkeyopt rsa_padding_mode:oaep -in session.key -out session.key.enc
+          rm -f session.key payload.tar
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voyeva-ios-${{ inputs.kind }}
+          path: |
+            payload.enc
+            session.key.enc
+          retention-days: 2
+          compression-level: 0
+      - name: Remove the private checkout
+        if: always()
+        run: rm -rf app out public.pem session.key payload.tar
