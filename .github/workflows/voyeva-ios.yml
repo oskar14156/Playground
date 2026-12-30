@@ -12,7 +12,7 @@ on:
       kind:
         description: What to do
         type: choice
-        options: [app, test, mac]
+        options: [app, test, mac, shots]
         required: true
       ref:
         description: Commit of oskar14156/TravelBuddy
